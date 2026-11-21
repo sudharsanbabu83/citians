@@ -18,11 +18,8 @@ const HodsPage = lazyNamed(() => import('./pages/HodsPage'), 'HodsPage');
 const LoginPage = lazyNamed(() => import('./pages/LoginPage'), 'LoginPage');
 const StudentsPage = lazyNamed(() => import('./pages/StudentsPage'), 'StudentsPage');
 const SuperAdminPage = lazyNamed(() => import('./pages/SuperAdminPage'), 'SuperAdminPage');
-const VerificationLogsPage = lazyNamed(() => import('./pages/VerificationLogsPage'), 'VerificationLogsPage');
 const SystemHealthPage = lazyNamed(() => import('./pages/SystemHealthPage'), 'SystemHealthPage');
 const ActiveUsersPage = lazyNamed(() => import('./pages/ActiveUsersPage'), 'ActiveUsersPage');
-const TechPulsePage = lazyNamed(() => import('./pages/TechPulsePage'), 'TechPulsePage');
-const DailySparksPage = lazyNamed(() => import('./pages/DailySparksPage'), 'DailySparksPage');
 const OpeningSpotlightsPage = lazyNamed(() => import('./pages/OpeningSpotlightsPage'), 'OpeningSpotlightsPage');
 
 function RequireAdmin({ children }: { children: ReactNode }) {
@@ -60,11 +57,8 @@ function AppRoutes() {
         <Route path="hods" element={<HodsPage />} />
         <Route path="competitions-admins" element={<CompetitionsAdminsPage />} />
         <Route path="events" element={<EventsPage />} />
-        <Route path="tech-pulse" element={<TechPulsePage />} />
-        <Route path="daily-sparks" element={<DailySparksPage />} />
         <Route path="opening-spotlight" element={<OpeningSpotlightsPage />} />
         <Route path="audit-logs" element={<AuditLogsPage />} />
-        <Route path="verification-logs" element={<VerificationLogsPage />} />
         <Route path="health" element={<SystemHealthPage />} />
         <Route path="active-users" element={<ActiveUsersPage />} />
         <Route path="super-admin" element={<SuperAdminPage />} />

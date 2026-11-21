@@ -20,11 +20,9 @@ export default function StudentLayout() {
   const competitionDetailHeader = useStackLogoHeaderOptions('Competition Details');
   const profileHeader = useStackLogoHeaderOptions('Profile');
   const focusBlockerHeader = useStackLogoHeaderOptions('Focus Blocker');
-  const techPulseHeader = useStackLogoHeaderOptions('Tech Pulse');
   const leetcodeHeader = useStackLogoHeaderOptions('Code Together');
   const networkHeader = useStackLogoHeaderOptions('Campus Network');
   const networkFeedHeader = useStackLogoHeaderOptions('Network Feed');
-  const resumeBuilderHeader = useStackLogoHeaderOptions('Resume Builder');
 
   if (!isAuthLoading && user && needsProfileSetup) {
     return <Redirect href={SETUP_PROFILE_ROUTE} />;
@@ -44,13 +42,6 @@ export default function StudentLayout() {
     '/events/my-events',
     '/events/my-registrations',
   ].some((path) => pathname.includes(path)) || /\/events\/[^/]+\/(attendees|ticket|scan|announcements)$/.test(pathname);
-
-  // Keep these screens in the source tree for a future re-enable, but make
-  // the temporarily disabled features unreachable from deep links too.
-  const disabledFeatureRoute = pathname.includes('/canvas') || pathname.includes('/build') || pathname.includes('/doubts');
-  if (!isAuthLoading && disabledFeatureRoute) {
-    return <Redirect href="/(student)/(tabs)" />;
-  }
 
   if (!isAuthLoading && !user && needsSignIn) {
     return <Redirect href="/login" />;
@@ -72,12 +63,10 @@ export default function StudentLayout() {
       <Stack.Screen name="events/[id]/announcements" options={eventAnnouncementsHeader} />
       <Stack.Screen name="competitions/[id]" options={competitionDetailHeader} />
       <Stack.Screen name="focus-blocker" options={focusBlockerHeader} />
-      <Stack.Screen name="tech-pulse" options={techPulseHeader} />
       <Stack.Screen name="leetcode" options={leetcodeHeader} />
       <Stack.Screen name="network" options={networkHeader} />
       <Stack.Screen name="network/[id]" options={networkHeader} />
       <Stack.Screen name="network-feed" options={networkFeedHeader} />
-      <Stack.Screen name="resume-builder" options={resumeBuilderHeader} />
       </Stack>
     </View>
   );

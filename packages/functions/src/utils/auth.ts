@@ -1,4 +1,3 @@
-import { createHash, createHmac, randomBytes } from 'crypto';
 import { CallableRequest, HttpsError } from 'firebase-functions/v2/https';
 import type { Role } from '@campusflow/shared';
 import { COLLECTIONS } from '@campusflow/shared';
@@ -61,30 +60,4 @@ export function unimplemented(functionName: string): never {
     'unimplemented',
     `${functionName} is not yet implemented. Coming in a future phase.`
   );
-}
-
-export function hashToken(token: string): string {
-  return createHash('sha256').update(token).digest('hex');
-}
-
-export function generateSecureToken(bytes = 32): string {
-  return randomBytes(bytes).toString('hex');
-}
-
-export function generateDigitalSignature(
-  payload: Record<string, string>,
-  signingKey: string
-): string {
-  const sortedPayload = Object.keys(payload)
-    .sort()
-    .map((key) => `${key}=${payload[key]}`)
-    .join('&');
-
-  return createHmac('sha256', signingKey).update(sortedPayload).digest('hex');
-}
-
-export function generateApprovalId(): string {
-  const year = new Date().getFullYear();
-  const random = Math.floor(10000 + Math.random() * 90000);
-  return `OD-${year}-${random}`;
 }

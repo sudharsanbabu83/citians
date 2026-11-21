@@ -9,11 +9,8 @@ const navItems = [
   { to: '/hods', label: 'HODs' },
   { to: '/competitions-admins', label: 'Competitions Admins' },
   { to: '/events', label: 'Events' },
-  { to: '/tech-pulse', label: 'Tech Pulse' },
-  { to: '/daily-sparks', label: 'Daily Spark' },
   { to: '/opening-spotlight', label: 'Opening Spotlight' },
   { to: '/audit-logs', label: 'Audit Logs' },
-  { to: '/verification-logs', label: 'Verification Logs' },
   { to: '/health', label: 'System Health' },
   { to: '/active-users', label: 'Active Users' },
 ];

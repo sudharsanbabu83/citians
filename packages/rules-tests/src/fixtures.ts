@@ -8,15 +8,9 @@ export const IDS = {
   studentB: 'student-b-001',
   deptCse: 'cse',
   deptEce: 'ece',
-  requestDraft: 'req-draft-001',
-  requestPending: 'req-pending-001',
-  requestOtherDept: 'req-ece-001',
-  passActive: 'pass-active-001',
   notificationA: 'notif-a-001',
   auditLog: 'audit-001',
-  verificationLog: 'verify-001',
   deviceToken: 'token-a-001',
-  passSecret: 'secret-001',
 } as const;
 
 export type SeedIds = typeof IDS;
@@ -76,59 +70,13 @@ export async function seedBaseData(db: Firestore, ids: SeedIds = IDS): Promise<v
     section: 'B',
   });
 
-  const odRequestBase = {
-    studentId: ids.studentA,
-    studentUserId: ids.studentA,
-    studentName: 'Student A',
-    departmentId: ids.deptCse,
-    hodUserId: ids.hod,
-    eventName: 'Hackathon',
-    purpose: 'Competition',
-    organizer: 'College',
-    location: 'Chennai',
-    startDate: '2026-07-10',
-    endDate: '2026-07-12',
-    reason: 'Participation',
-  };
-
-  await setDoc(doc(db, COLLECTIONS.OD_REQUESTS, ids.requestDraft), {
-    ...odRequestBase,
-    status: 'DRAFT',
-  });
-
-  await setDoc(doc(db, COLLECTIONS.OD_REQUESTS, ids.requestPending), {
-    ...odRequestBase,
-    status: 'PENDING_HOD_REVIEW',
-  });
-
-  await setDoc(doc(db, COLLECTIONS.OD_REQUESTS, ids.requestOtherDept), {
-    ...odRequestBase,
-    studentId: ids.studentB,
-    studentUserId: ids.studentB,
-    studentName: 'Student B',
-    departmentId: ids.deptEce,
-    hodUserId: 'hod-ece-001',
-    status: 'PENDING_HOD_REVIEW',
-  });
-
-  await setDoc(doc(db, COLLECTIONS.OD_PASSES, ids.passActive), {
-    requestId: ids.requestPending,
-    studentUserId: ids.studentA,
-    hodUserId: ids.hod,
-    departmentId: ids.deptCse,
-    approvalId: 'OD-2026-001',
-    qrTokenHash: 'abc123',
-    digitalSignature: 'sig123',
-    status: 'ACTIVE',
-  });
-
   await setDoc(doc(db, COLLECTIONS.NOTIFICATIONS, ids.notificationA), {
     userId: ids.studentA,
-    title: 'OD submitted',
+    title: 'Event registration confirmed',
     body: 'Your request was submitted',
-    type: 'OD_SUBMITTED',
-    entityType: 'odRequest',
-    entityId: ids.requestPending,
+    type: 'EVENT_REGISTRATION_CONFIRMED',
+    entityType: 'eventRegistration',
+    entityId: 'event-registration-001',
     isRead: false,
   });
 
@@ -139,31 +87,10 @@ export async function seedBaseData(db: Firestore, ids: SeedIds = IDS): Promise<v
     entityId: ids.studentA,
   });
 
-  await setDoc(doc(db, COLLECTIONS.VERIFICATION_LOGS, ids.verificationLog), {
-    approvalId: 'OD-2026-001',
-    passId: ids.passActive,
-    result: 'VALID',
-    scannedBy: ids.hod,
-  });
-
   await setDoc(doc(db, COLLECTIONS.DEVICE_TOKENS, ids.deviceToken), {
     userId: ids.studentA,
     token: 'fcm-token-demo',
     platform: 'android',
   });
 
-  await setDoc(doc(db, COLLECTIONS.OD_PASS_SECRETS, ids.passSecret), {
-    plainToken: 'secret-token',
-  });
-
-  await setDoc(
-    doc(db, COLLECTIONS.OD_REQUESTS, ids.requestDraft, 'documents', 'doc-001'),
-    {
-      fileName: 'proof.pdf',
-      fileType: 'application/pdf',
-      fileSize: 1024,
-      storagePath: `odRequests/${ids.requestDraft}/documents/proof.pdf`,
-      uploadedBy: ids.studentA,
-    }
-  );
 }

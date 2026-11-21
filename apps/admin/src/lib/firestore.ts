@@ -68,13 +68,4 @@ export async function deleteDocument(collectionName: string, id: string): Promis
   await deleteDoc(doc(db, collectionName, id));
 }
 
-export async function listCanvasDrops<T extends DocumentData>(max = 200): Promise<Array<T & { id: string; roomId: string }>> {
-  const rooms = await getDocs(collection(db, COLLECTIONS.CANVAS_ROOMS));
-  const roomDrops = await Promise.all(rooms.docs.map(async (room) => {
-    const drops = await getDocs(query(collection(db, COLLECTIONS.CANVAS_ROOMS, room.id, 'drops'), limit(max)));
-    return drops.docs.map((item) => ({ id: item.id, roomId: room.id, ...(item.data() as T) }));
-  }));
-  return roomDrops.flat().slice(0, max);
-}
-
 export { COLLECTIONS };

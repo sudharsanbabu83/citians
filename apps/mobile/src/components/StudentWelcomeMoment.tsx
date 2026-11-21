@@ -36,7 +36,7 @@ const MOMENTS: WelcomeMoment[] = [
     softAccent: '#EEE9FF',
   },
   {
-    id: 'build-together',
+    id: 'campus-network',
     badge: 'TODAY’S CAMPUS MOMENT',
     emoji: '🚀',
     title: 'Someone here is building something interesting.',

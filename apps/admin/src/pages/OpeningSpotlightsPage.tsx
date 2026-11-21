@@ -6,7 +6,7 @@ import type { Event } from '@campusflow/shared';
 import { COLLECTIONS, listCollection, patchDocument, upsertDocument, deleteDocument } from '../lib/firestore';
 
 type SpotlightKind = 'EVENT' | 'TECH' | 'COMPETITION' | 'GENERAL';
-type SpotlightTarget = 'EVENTS' | 'EVENT_DETAIL' | 'TECH_PULSE' | 'CODE_TOGETHER' | 'NETWORK' | 'FOCUS';
+type SpotlightTarget = 'EVENTS' | 'EVENT_DETAIL' | 'CODE_TOGETHER' | 'NETWORK' | 'FOCUS';
 type OpeningSpotlight = {
   id: string;
   kind: SpotlightKind;
@@ -25,7 +25,6 @@ type OpeningSpotlight = {
 const TARGETS: Array<{ value: SpotlightTarget; label: string }> = [
   { value: 'EVENT_DETAIL', label: 'Specific event registration' },
   { value: 'EVENTS', label: 'All events' },
-  { value: 'TECH_PULSE', label: 'Tech Pulse' },
   { value: 'CODE_TOGETHER', label: 'Code Together' },
   { value: 'NETWORK', label: 'Campus Network' },
   { value: 'FOCUS', label: 'Focus Session' },

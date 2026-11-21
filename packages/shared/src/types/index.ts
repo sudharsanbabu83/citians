@@ -4,16 +4,12 @@ import type {
   studentSchema,
   hodSchema,
   departmentSchema,
-  odRequestSchema,
-  odDocumentSchema,
-  odPassSchema,
   notificationSchema,
   eventSchema,
   eventRegistrationSchema,
   eventAnnouncementSchema,
   eventAnnouncementReceiptSchema,
   competitionSchema,
-  workPostSchema,
   codingQuestionSchema,
   codingQuestionCommentSchema,
   codingQuestionFlagSchema,
@@ -32,16 +28,12 @@ export type User = z.infer<typeof userSchema>;
 export type Student = z.infer<typeof studentSchema>;
 export type Hod = z.infer<typeof hodSchema>;
 export type Department = z.infer<typeof departmentSchema>;
-export type ODRequest = z.infer<typeof odRequestSchema>;
-export type ODDocument = z.infer<typeof odDocumentSchema>;
-export type ODPass = z.infer<typeof odPassSchema>;
 export type Notification = z.infer<typeof notificationSchema>;
 export type Event = z.infer<typeof eventSchema>;
 export type EventRegistration = z.infer<typeof eventRegistrationSchema>;
 export type EventAnnouncement = z.infer<typeof eventAnnouncementSchema>;
 export type EventAnnouncementReceipt = z.infer<typeof eventAnnouncementReceiptSchema>;
 export type Competition = z.infer<typeof competitionSchema>;
-export type WorkPost = z.infer<typeof workPostSchema>;
 export type CodingQuestion = z.infer<typeof codingQuestionSchema>;
 export type CodingQuestionComment = z.infer<typeof codingQuestionCommentSchema>;
 export type CodingQuestionFlag = z.infer<typeof codingQuestionFlagSchema>;
@@ -102,9 +94,6 @@ export interface CompetitionWithId extends Competition {
   id: string;
 }
 
-export interface WorkPostWithId extends WorkPost {
-  id: string;
-}
 
 export interface CodingQuestionWithId extends CodingQuestion {
   id: string;
@@ -200,28 +189,4 @@ export interface ActiveUserReportResponse {
     byFeature: Record<string, number>;
   };
   users: ActiveUserReportEntry[];
-}
-
-export interface VerifyODPassResponse {
-  verificationStatus: 'VALID' | 'INVALID' | 'REVOKED' | 'EXPIRED' | 'TAMPERED';
-  approvalId?: string;
-  studentName?: string;
-  registerNumber?: string;
-  department?: string;
-  eventName?: string;
-  startDate?: string;
-  endDate?: string;
-  approvedBy?: string;
-  issuedAt?: string;
-  verifiedAt?: string;
-}
-
-export interface ODPassQrPayload {
-  passId: string;
-  approvalId: string;
-  qrValue: string;
-  eventName: string;
-  startDate: string;
-  endDate: string;
-  status: 'ACTIVE' | 'REVOKED' | 'EXPIRED';
 }

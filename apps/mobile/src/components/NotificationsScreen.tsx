@@ -51,7 +51,7 @@ export function NotificationsScreen() {
 
   const { data: notifications = [], isLoading, isError, refetch, isRefetching } =
     useNotifications(user?.uid);
-  const visibleNotifications = notifications.filter((notification) => notification.entityType !== 'canvasDrops');
+  const visibleNotifications = notifications;
   const markRead = useMarkNotificationRead(user?.uid);
   const bottomPadding = useBottomContentPadding();
 

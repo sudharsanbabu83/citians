@@ -1,6 +1,6 @@
 # Citians
 
-Production-ready college workflow management platform. Citians starts with **On-Duty (OD) request management** and is architected to expand into leave requests, bonafide certificates, internship approvals, and more.
+Production-ready college workflow management platform for student events, competitions, and campus collaboration.
 
 ## Architecture
 
@@ -14,7 +14,7 @@ Citians uses a **Firebase-first, client-read / server-write** security model:
 - **Firebase Auth** — college email + password (self-registration with anonymous username)
 - **FCM** — push notifications (Phase 7)
 
-Sensitive actions (submit, approve, reject, pass generation, QR verification, audit logs) are **never** performed via direct client Firestore writes.
+Sensitive event and competition actions are **never** performed via direct client Firestore writes.
 
 ## Monorepo Structure
 
@@ -145,14 +145,13 @@ Only `@citchennai.net` emails are accepted at login (e.g. `sudharsanb1.cse2024@c
 **Student accounts (mobile):**
 
 1. Open the app and tap **First time here? Create an account**
-2. Use your `@citchennai.net` college email and choose a **username** (shown publicly on the Build Board for anonymity)
+2. Use your `@citchennai.net` college email and choose a **username** (shown publicly on the campus network for anonymity)
 3. Sign in anytime with email + password
 
 Admin can still provision students from the dashboard; if no password is set, the student completes registration on the app.
 
 **Dashboard stat mapping:**
 - **Approved** → `APPROVED`
-- **Pending** → `PENDING_HOD_REVIEW`, `CHANGES_REQUESTED`, `DRAFT`
 - **Rejected** → `REJECTED`
 
 To test inactive account blocking, set `isActive: false` on a user in the Emulator UI (Firestore → `users`).
@@ -223,24 +222,9 @@ All callable functions are deployed to region `asia-south1`.
 | Function | Type | Phase |
 |----------|------|-------|
 | `healthCheck` | Callable | 1 ✅ |
-| `submitODRequest` | Callable | 4 |
-| `approveODRequest` | Callable | 5 |
-| `rejectODRequest` | Callable | 5 |
-| `requestODChanges` | Callable | 5 |
-| `getODPassQrPayload` | Callable | 6 |
-| `verifyODPass` | HTTPS | 6 |
-| `revokeODPass` | Callable | 8 |
 | `provisionUser` | Callable | 8 |
 | `registerDeviceToken` | Callable | 7 |
 | `markNotificationRead` | Callable | 7 |
-
-### Functions secrets (Phase 6+)
-
-```powershell
-firebase functions:secrets:set OD_SIGNING_KEY
-```
-
-Never expose signing keys to client apps.
 
 ## Expo Dev Client
 
@@ -260,9 +244,7 @@ Update `app.config.ts` with your EAS project ID from `eas init`.
 | 1 | ✅ | Firebase project setup, monorepo, emulators, rules |
 | 2 | ✅ | Authentication & role-based navigation |
 | 3 | ✅ | Student profile & dashboard |
-| 4 | ✅ | OD request creation & submission |
 | 5 | ✅ | HOD review flow |
-| 6 | ✅ | Digital OD pass & QR verification |
 | 7 | ✅ | FCM notifications & in-app notification center |
 | 8 | ✅ | Admin dashboard CRUD |
 | 9 | ✅ | Security rules testing |
@@ -282,7 +264,6 @@ Deploy Citians to Firebase (`campusflow-f798c`) and ship mobile via EAS.
 
 ### Secrets & config
 
-- [ ] Set signing key: `firebase functions:secrets:set OD_SIGNING_KEY --project campusflow-f798c`
 - [ ] Copy `apps/admin/.env.production.example` → `apps/admin/.env.production` (real prod Firebase web config, `VITE_USE_EMULATORS=false`)
 - [ ] Set EAS secrets for mobile prod Firebase vars (see `apps/mobile/.env.production.example`)
 - [ ] Update `app.config.ts` → `extra.eas.projectId` after `eas init`
@@ -322,7 +303,6 @@ eas build --profile production --platform android
 
 - [ ] Production build has `EXPO_PUBLIC_USE_EMULATORS=false`
 - [ ] FCM push works on Dev Client / production build (not Expo Go)
-- [ ] Student login → submit OD → HOD approve → QR pass → verify end-to-end on prod
 
 ### Post-deploy monitoring (recommended)
 
@@ -347,10 +327,7 @@ Automated Firestore + Storage rules tests using `@firebase/rules-unit-testing`.
 - [ ] `npm install` (includes `@campusflow/rules-tests` workspace)
 - [ ] `npm run test:rules` — all tests pass
 - [ ] **Users** — role-scoped reads, admin-only create, HOD cross-dept denied
-- [ ] **OD requests** — student draft CRUD, status escalation blocked, HOD dept scoping
-- [ ] **OD passes / secrets** — no client writes; secrets fully blocked
 - [ ] **Notifications / device tokens** — owner read only; server-only writes
-- [ ] **Audit / verification logs** — admin read only
 - [ ] **Storage** — student upload on own request, type/size validation, HOD dept scoping
 
 ```powershell
@@ -362,7 +339,6 @@ npm run test:rules:local    # use when emulators are already running (npm run em
 
 ## Phase 8 Verification Checklist
 
-Admin web app at `http://localhost:5173` — departments, users, OD overview, pass revocation, logs.
 
 - [ ] `npm run build:functions` succeeds
 - [ ] `npm run build:admin` succeeds
@@ -371,9 +347,6 @@ Admin web app at `http://localhost:5173` — departments, users, OD overview, pa
 - [ ] **Departments** — create/update department, toggle active status
 - [ ] **Students** — list students, **Add student** via `provisionUser` callable
 - [ ] **HODs** — list HODs, **Add HOD** via `provisionUser` (updates department `hodId`)
-- [ ] **OD Requests** — read-only list of all requests
-- [ ] **OD Passes** — revoke active pass with reason (uses `revokeODPass` callable)
-- [ ] **Audit Logs** / **Verification Logs** — read-only server-written logs
 - [ ] Non-admin accounts are rejected at login
 
 ```powershell
@@ -385,68 +358,12 @@ npm run dev:admin   # http://localhost:5173
 In-app notifications + device token registration (FCM push in production; emulator uses Firestore only).
 
 - [ ] `npm run build:functions` succeeds
-- [ ] Student **Submit for review** creates `OD_SUBMITTED` notification for HOD in Firestore
-- [ ] HOD **Approve** creates `OD_PASS_GENERATED` notification for student
-- [ ] HOD **Reject** / **Request changes** notify the student
 - [ ] Bell icon on student & HOD home shows unread badge count
-- [ ] Notifications screen lists items, tap marks read and opens OD request
 - [ ] `registerDeviceToken` callable stores token in `deviceTokens` (server-only writes)
 - [ ] `markNotificationRead` callable sets `isRead: true`
 - [ ] `npm run typecheck` passes in `apps/mobile`
 
 > **Note:** Native FCM push requires an Expo Dev Client / production build with FCM configured. **Expo Go (SDK 53+) does not support push** — use in-app notifications (bell icon) instead. In the emulator, notifications appear via Firestore only.
-
-## Phase 6 Verification Checklist
-
-Flow: **HOD approves → pass generated → student shows QR → HOD scans & verifies** (server-side only).
-
-- [ ] `npm run build:functions` succeeds
-- [ ] HOD **Approve** creates `odPasses` doc + `odPassSecrets` entry
-- [ ] Student opens approved request → **View Digital OD Pass** → QR displays
-- [ ] HOD **Scan OD Pass** reads QR and shows **Valid OD Pass** with student details
-- [ ] Invalid/wrong token returns `INVALID`; expired end date returns `EXPIRED`
-- [ ] `verificationLogs` and `OD_PASS_VERIFIED` audit entries on valid scan
-- [ ] QR token stored hashed only; plain token in `odPassSecrets` (no client access)
-- [ ] `npm run typecheck` passes in `apps/mobile`
-
-## Phase 5 Verification Checklist
-
-HOD flow: **View pending → Review details → Approve / Reject / Request changes** (all via Cloud Functions).
-
-- [ ] `npm run build:functions` succeeds
-- [ ] HOD login shows pending count and request list for its assigned department
-- [ ] Tapping a pending request opens review screen with student name and documents
-- [ ] **Approve** sets status `APPROVED` and writes `OD_APPROVED` audit log
-- [ ] **Reject** requires reason → status `REJECTED`, student sees rejection reason
-- [ ] **Request changes** requires comment → status `CHANGES_REQUESTED`, student can edit/resubmit (Phase 4)
-- [ ] Pending count decreases after review; pull-to-refresh updates list
-- [ ] HOD cannot review requests from other departments
-- [ ] Digital OD pass / QR NOT implemented yet (Phase 6)
-- [ ] `npm run typecheck` passes in `apps/mobile`
-
-## Phase 4 Verification Checklist
-
-Student flow: **Apply → Save Draft → Upload docs → Submit** (submit always goes through Cloud Function `submitODRequest`).
-
-- [ ] `npm run build:functions` succeeds
-- [ ] Student can tap **Apply for On-Duty** and open the form
-- [ ] **Save as Draft** creates `odRequests` doc with status `DRAFT` in emulator
-- [ ] Upload PDF/image attaches to request (Storage + Firestore `documents` subcollection)
-- [ ] **Submit for Review** calls `submitODRequest` → status becomes `PENDING_HOD_REVIEW`
-- [ ] Dashboard pending count updates after submit
-- [ ] A request with `CHANGES_REQUESTED` can be edited and resubmitted
-- [ ] Audit log entry `OD_SUBMITTED` appears in emulator `auditLogs`
-- [ ] HOD approve/reject NOT implemented yet (Phase 5)
-- [ ] `npm run typecheck` passes in `apps/mobile`
-
-## Phase 3 Verification Checklist
-
-- [ ] Student login shows live approved/pending/rejected counts (not hardcoded zeros)
-- [ ] Recent activity lists actual requests with status badges
-- [ ] Tapping a request opens read-only detail screen
-- [ ] Pull-to-refresh updates dashboard data
-- [ ] HOD login shows a live pending review count
-- [ ] `npm run typecheck` passes in `apps/mobile`
 
 ## Phase 2 Verification Checklist
 
@@ -468,7 +385,6 @@ Student flow: **Apply → Save Draft → Upload docs → Submit** (submit always
 - [x] `healthCheck` callable returns `{ status: "ok", environment: "emulator" }`
 - [x] Admin app builds (`npm run build:admin`)
 - [x] Mobile app typechecks and shows Firebase connection status
-- [x] Firestore rules block client writes to `odPasses`
 - [x] Storage rules enforce 10MB + PDF/PNG/JPEG limits
 - [x] README documents setup from zero on Windows
 
@@ -489,9 +405,7 @@ npm run build:admin
 
 - **Firestore rules** enforce role-based reads and block sensitive writes
 - **Storage rules** enforce file type, size, and ownership
-- **Cloud Functions** handle all approvals, pass generation, QR tokens, signatures, notifications, and audit logs
-- **QR verification** is server-side only; copied pass images fail verification
-- **Signing key** stored in Functions secrets, never in client code
+- **Cloud Functions** handle event operations, notifications, and audit logs
 
 ## Deployment
 
@@ -507,10 +421,8 @@ npm run build:admin
 Project alias in `.firebaserc`: **`campusflow-f798c`** (dev and prod aliases point to the same project).
 
 ```powershell
-firebase functions:secrets:set OD_SIGNING_KEY --project campusflow-f798c
 ```
 
-Never commit signing keys or `.env.production` files.
 
 See **Phase 10 Verification Checklist** above for the full pilot runbook.
 

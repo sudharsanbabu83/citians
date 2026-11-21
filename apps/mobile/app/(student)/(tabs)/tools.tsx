@@ -20,10 +20,10 @@ export default function ToolsScreen() {
       <Text style={styles.heroTitle}>Build something useful.</Text>
       <Text style={styles.heroText}>Practical tools to help you study, focus, and get ready for what comes next.</Text>
     </View>
-    <Text style={styles.sectionTitle}>Career tools</Text>
-    <Pressable accessibilityRole="button" accessibilityLabel="Open Resume Builder" onPress={() => router.push('/(student)/resume-builder' as Href)} style={styles.toolCard}>
-      <View style={styles.toolIcon}><Ionicons name="document-text" size={25} color="#D45772" /></View>
-      <View style={styles.toolCopy}><Text style={styles.toolTitle}>Resume Builder</Text><Text style={styles.toolText}>Fill in your details and export a clean, A4-ready resume using the Citians template.</Text><View style={styles.toolAction}><Text style={styles.toolActionText}>Start building</Text><Ionicons name="arrow-forward" size={16} color="#7B51E8" /></View></View>
+    <Text style={styles.sectionTitle}>Student tools</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel="Open AlgoMaster" onPress={() => router.push('/(student)/algomaster' as Href)} style={[styles.toolCard, { backgroundColor: '#DDF8F1', borderColor: '#B7EBDD' }]}>
+      <View style={[styles.toolIcon, { backgroundColor: '#C7F1E4' }]}><Ionicons name="git-branch" size={25} color="#087F73" /></View>
+      <View style={styles.toolCopy}><Text style={styles.toolTitle}>AlgoMaster</Text><Text style={styles.toolText}>Learn algorithms through interactive, step-by-step visualizations.</Text><View style={styles.toolAction}><Text style={[styles.toolActionText, { color: '#087F73' }]}>Explore algorithms</Text><Ionicons name="arrow-forward" size={16} color="#087F73" /></View></View>
     </Pressable>
     <View style={styles.comingSoon}><Ionicons name="sparkles-outline" size={18} color="#7B51E8" /><Text style={styles.comingSoonText}>More student tools are on the way.</Text></View>
   </ScrollView>;

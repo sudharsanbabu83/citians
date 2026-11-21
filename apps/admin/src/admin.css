@@ -130,12 +130,6 @@
   border-bottom: none;
 }
 
-.canvas-content-cell {
-  max-width: 360px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
 .btn {
   display: inline-flex;
   align-items: center;

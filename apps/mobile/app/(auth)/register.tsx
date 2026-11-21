@@ -151,8 +151,8 @@ export default function RegisterScreen() {
             </View>
           </View>
           <Text style={styles.heroSubtitle}>
-            Use your @{collegeDomain} email only. Pick a username to stay anonymous on the Build
-            Board and campus feed.
+            Use your @{collegeDomain} email only. Pick a username to stay anonymous on the campus
+            network and feed.
           </Text>
         </View>
 

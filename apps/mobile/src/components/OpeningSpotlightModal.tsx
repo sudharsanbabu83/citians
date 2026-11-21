@@ -14,8 +14,6 @@ function getRoute(spotlight: OpeningSpotlight): Href | null {
       return spotlight.targetId ? `/(student)/events/${spotlight.targetId}` as Href : '/(student)/(tabs)/events' as Href;
     case 'EVENTS':
       return '/(student)/(tabs)/events' as Href;
-    case 'TECH_PULSE':
-      return '/(student)/tech-pulse' as Href;
     case 'CODE_TOGETHER':
       return '/(student)/leetcode' as Href;
     case 'NETWORK':

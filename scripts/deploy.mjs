@@ -98,8 +98,7 @@ function readProjectId(alias) {
 
 if (isProd) {
   console.log('\nPost-deploy checklist:');
-  console.log('  1. firebase functions:secrets:set OD_SIGNING_KEY  (if not already set)');
-  console.log('  2. Create first admin in Firebase Auth + Firestore, or use bootstrap script');
-  console.log('  3. EAS production build: cd apps/mobile && eas build --profile production');
-  console.log('  4. Verify healthCheck callable and admin login at Hosting URL');
+  console.log('  1. Create first admin in Firebase Auth + Firestore, or use bootstrap script');
+  console.log('  2. EAS production build: cd apps/mobile && eas build --profile production');
+  console.log('  3. Verify healthCheck callable and admin login at Hosting URL');
 }

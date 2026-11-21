@@ -53,7 +53,7 @@ Update an item only after its verification command or acceptance test passes.
 ## Release gate
 
 - [ ] Production builds, type checks, lint, Expo Doctor, and Firebase rules tests all pass.
-- [ ] Auth, roles, OD workflow, events, tickets, check-in, broadcasts, competitions, doubts, Build, Canvas, notifications, and admin operations pass end-to-end.
+- [ ] Auth, roles, events, tickets, check-in, broadcasts, competitions, doubts, Build, Canvas, notifications, and admin operations pass end-to-end.
 - [ ] No open P0 issues.
 - [ ] Load-test error rate is below the agreed threshold and counters remain consistent.
 - [ ] Rollback steps, monitoring ownership, backups, privacy policy, and incident response are documented.

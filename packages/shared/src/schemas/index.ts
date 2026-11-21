@@ -1,10 +1,7 @@
 import { z } from 'zod';
 import {
   ROLES,
-  OD_REQUEST_STATUSES,
-  OD_PASS_STATUSES,
   NOTIFICATION_TYPES,
-  ALLOWED_FILE_TYPES,
   EVENT_TYPES,
   EVENT_STATUSES,
   EVENT_APPROVAL_MODES,
@@ -14,8 +11,6 @@ import {
   COMPETITION_PLATFORMS,
   COMPETITION_MODES,
   COMPETITION_STATUSES,
-  WORK_POST_CATEGORIES,
-  WORK_PROGRESS_STATUSES,
   USERNAME_MIN_LENGTH,
   USERNAME_MAX_LENGTH,
   USERNAME_PATTERN,
@@ -77,66 +72,6 @@ export const departmentSchema = z.object({
   updatedAt: z.unknown().optional(),
 });
 
-export const odRequestStatusSchema = z.enum(OD_REQUEST_STATUSES);
-
-export const odRequestSchema = z.object({
-  studentId: z.string(),
-  studentUserId: z.string(),
-  studentName: z.string().optional(),
-  departmentId: z.string(),
-  hodUserId: z.string(),
-  eventName: z.string().min(1),
-  purpose: z.string().min(1),
-  organizer: z.string().min(1),
-  location: z.string().min(1),
-  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  startTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
-  endTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
-  reason: z.string().min(1),
-  status: odRequestStatusSchema,
-  submittedAt: z.unknown().nullable().optional(),
-  reviewedAt: z.unknown().nullable().optional(),
-  rejectionReason: z.string().optional(),
-  changeComment: z.string().optional(),
-  hodComment: z.string().optional(),
-  createdAt: z.unknown().optional(),
-  updatedAt: z.unknown().optional(),
-});
-
-export const odRequestDraftSchema = odRequestSchema.partial({
-  hodUserId: true,
-  status: true,
-}).extend({
-  status: z.literal('DRAFT').optional(),
-});
-
-export const odDocumentSchema = z.object({
-  fileName: z.string().min(1),
-  fileType: z.enum(ALLOWED_FILE_TYPES),
-  fileSize: z.number().max(10 * 1024 * 1024),
-  storagePath: z.string().min(1),
-  uploadedBy: z.string(),
-  uploadedAt: z.unknown().optional(),
-});
-
-export const odPassStatusSchema = z.enum(OD_PASS_STATUSES);
-
-export const odPassSchema = z.object({
-  requestId: z.string(),
-  studentUserId: z.string(),
-  hodUserId: z.string(),
-  departmentId: z.string(),
-  approvalId: z.string().min(1),
-  qrTokenHash: z.string().min(1),
-  digitalSignature: z.string().min(1),
-  status: odPassStatusSchema,
-  issuedAt: z.unknown().optional(),
-  revokedAt: z.unknown().nullable().optional(),
-  revokedBy: z.string().nullable().optional(),
-  revokeReason: z.string().optional(),
-});
-
 export const notificationSchema = z.object({
   userId: z.string(),
   title: z.string().min(1),
@@ -146,58 +81,6 @@ export const notificationSchema = z.object({
   entityId: z.string(),
   isRead: z.boolean().default(false),
   createdAt: z.unknown().optional(),
-});
-
-export const submitODRequestBaseSchema = z.object({
-  requestId: z.string().optional(),
-  eventName: z.string().min(1),
-  purpose: z.string().min(1),
-  organizer: z.string().min(1),
-  location: z.string().min(1),
-  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD'),
-  endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD'),
-  startTime: z.string().regex(/^\d{2}:\d{2}$/, 'Use HH:MM'),
-  endTime: z.string().regex(/^\d{2}:\d{2}$/, 'Use HH:MM'),
-  reason: z.string().min(1),
-  documentIds: z.array(z.string()).max(5).nullish(),
-});
-
-export const odRequestFormSchema = submitODRequestBaseSchema.omit({
-  requestId: true,
-  documentIds: true,
-});
-
-export const submitODRequestInputSchema = submitODRequestBaseSchema
-  .refine((data) => data.endDate >= data.startDate, {
-    message: 'End date must be on or after start date',
-    path: ['endDate'],
-  })
-  .refine(
-    (data) => data.endDate !== data.startDate || data.endTime >= data.startTime,
-    {
-      message: 'End time must be on or after start time',
-      path: ['endTime'],
-    }
-  );
-
-export const approveODRequestInputSchema = z.object({
-  requestId: z.string().min(1),
-  comment: z.string().optional(),
-});
-
-export const rejectODRequestInputSchema = z.object({
-  requestId: z.string().min(1),
-  rejectionReason: z.string().min(1),
-});
-
-export const requestODChangesInputSchema = z.object({
-  requestId: z.string().min(1),
-  changeComment: z.string().min(1),
-});
-
-export const revokeODPassInputSchema = z.object({
-  passId: z.string().min(1),
-  reason: z.string().min(1),
 });
 
 export const provisionUserInputSchema = z
@@ -263,15 +146,6 @@ export const registerDeviceTokenInputSchema = z.object({
 
 export const markNotificationReadInputSchema = z.object({
   notificationId: z.string().min(1),
-});
-
-export const verifyODPassQuerySchema = z.object({
-  approvalId: z.string().min(1),
-  token: z.string().min(1),
-});
-
-export const getODPassQrPayloadInputSchema = z.object({
-  requestId: z.string().min(1),
 });
 
 export const eventTypeSchema = z.enum(EVENT_TYPES);
@@ -636,8 +510,6 @@ export const refreshUserSessionInputSchema = z.object({
   currentFeature: z.string().max(80).optional(),
 });
 
-export const workPostCategorySchema = z.enum(WORK_POST_CATEGORIES);
-export const workProgressStatusSchema = z.enum(WORK_PROGRESS_STATUSES);
 
 export const codingQuestionDifficultySchema = z.enum(['EASY', 'MEDIUM', 'HARD']);
 
@@ -755,48 +627,6 @@ export const networkPostSchema = z.object({
   isActive: z.boolean().default(true),
   createdAt: z.unknown().optional(),
   updatedAt: z.unknown().optional(),
-});
-
-export const workPostSchema = z.object({
-  studentUserId: z.string().min(1),
-  studentName: z.string().min(1).max(120),
-  registerNumber: z.string().min(1).max(40),
-  departmentId: z.string().min(1),
-  departmentName: z.string().min(1).max(120),
-  year: z.string().min(1).max(20),
-  section: z.string().min(1).max(20),
-  title: z.string().min(3).max(80),
-  description: z.string().min(10).max(500),
-  category: workPostCategorySchema,
-  progressStatus: workProgressStatusSchema,
-  tags: z.array(z.string().min(1).max(24)).max(3).default([]),
-  lookingForHelp: z.boolean().default(false),
-  experimentId: z.string().min(1).max(40).optional(),
-  likedByUserIds: z.array(z.string()).default([]),
-  isActive: z.boolean().default(true),
-  createdAt: z.unknown().optional(),
-  updatedAt: z.unknown().optional(),
-});
-
-export const createWorkPostInputSchema = workPostSchema
-  .omit({
-    likedByUserIds: true,
-    isActive: true,
-    createdAt: true,
-    updatedAt: true,
-  })
-  .extend({
-    studentUserId: z.string().min(1),
-  });
-
-export const updateWorkPostInputSchema = z.object({
-  postId: z.string().min(1),
-  title: z.string().min(3).max(80).optional(),
-  description: z.string().min(10).max(500).optional(),
-  category: workPostCategorySchema.optional(),
-  progressStatus: workProgressStatusSchema.optional(),
-  tags: z.array(z.string().min(1).max(24)).max(3).optional(),
-  lookingForHelp: z.boolean().optional(),
 });
 
 export const releaseUserSessionInputSchema = z.object({

@@ -1,19 +1,9 @@
-export {
-  healthCheck,
-  submitODRequest,
-  approveODRequest,
-  rejectODRequest,
-  requestODChanges,
-  revokeODPass,
-  getODPassQrPayload,
-} from './od';
-
-export { verifyODPass } from './od/verify';
+export { healthCheck } from './health';
 
 export { registerDeviceToken, markNotificationRead } from './notifications';
 
 export { provisionUser } from './admin';
-export { setUserAccountStatus, moderateWorkPost, moderateCanvasDrop, createOfficialWorkPost } from './superAdmin';
+export { setUserAccountStatus } from './superAdmin';
 export { registerStudent, setupUsername } from './auth';
 
 export {
@@ -47,4 +37,3 @@ export {
 } from './session';
 
 export { reportClientError, getSystemHealth, getActiveUserReport } from './observability';
-export { notifyCanvasActivity } from './canvas/notifications';

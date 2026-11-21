@@ -33,26 +33,3 @@ export async function setUserAccountStatus(
   const callable = httpsCallable(functions, 'setUserAccountStatus');
   await callable({ userId, isActive, reason });
 }
-
-export async function moderateWorkPost(
-  postId: string,
-  action: 'REMOVE' | 'RESTORE',
-  reason: string
-): Promise<void> {
-  const callable = httpsCallable(functions, 'moderateWorkPost');
-  await callable({ postId, action, reason });
-}
-
-export async function moderateCanvasDrop(roomId: string, dropId: string, reason: string): Promise<void> {
-  const callable = httpsCallable(functions, 'moderateCanvasDrop');
-  await callable({ roomId, dropId, reason });
-}
-
-export async function createOfficialWorkPost(input: {
-  title: string;
-  description: string;
-  category: string;
-}): Promise<void> {
-  const callable = httpsCallable(functions, 'createOfficialWorkPost');
-  await callable(input);
-}

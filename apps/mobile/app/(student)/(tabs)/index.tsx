@@ -13,10 +13,8 @@ import {
 
 
 import { EventListItem } from '@/src/components/EventListItem';
-import { DailySparkCard } from '@/src/components/DailySparkCard';
 import { OpeningSpotlightModal } from '@/src/components/OpeningSpotlightModal';
 import { StudentWelcomeMoment } from '@/src/components/StudentWelcomeMoment';
-import { TechPulsePreview } from '@/src/components/TechPulseFeed';
 import { useEmulators, resolvedEmulatorHost, getEmulatorHost } from '@/src/config/firebase';
 import { useBottomContentPadding } from '@/src/hooks/useBottomContentPadding';
 import { useResponsiveLayout } from '@/src/hooks/useResponsiveLayout';
@@ -63,7 +61,7 @@ export default function StudentHomeScreen() {
           onAction={(momentId) => {
             const route = momentId === 'next-step'
               ? '/(student)/leetcode'
-              : momentId === 'build-together'
+              : momentId === 'campus-network'
                 ? '/(student)/network'
                 : momentId === 'tiny-win'
                   ? '/(student)/leetcode'
@@ -71,8 +69,6 @@ export default function StudentHomeScreen() {
             router.push(route as Href);
           }}
         />
-
-        <DailySparkCard />
 
         <Pressable
           style={[styles.focusCard, styles.cardShadow]}
@@ -89,8 +85,6 @@ export default function StudentHomeScreen() {
           </View>
           <Ionicons name="arrow-forward-circle" size={24} color={colors.primary} />
         </Pressable>
-
-        <TechPulsePreview onSeeAll={() => router.push('/(student)/tech-pulse' as Href)} />
 
         <Pressable
           style={[styles.focusCard, styles.cardShadow]}

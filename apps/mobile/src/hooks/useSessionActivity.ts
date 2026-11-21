@@ -21,13 +21,9 @@ export function useSessionActivity(): void {
           ? 'Campus Network'
           : pathname.includes('leetcode')
                 ? 'Code Together'
-                : pathname.includes('resume-builder')
-                  ? 'Resume Builder'
-                  : pathname.includes('focus-blocker')
+                : pathname.includes('focus-blocker')
                     ? 'Focus Mode'
-                    : pathname.includes('tech-pulse')
-                      ? 'Tech Pulse'
-                      : pathname.includes('tools')
+                : pathname.includes('tools')
                         ? 'Tools'
                         : pathname.includes('profile')
                           ? 'Profile'

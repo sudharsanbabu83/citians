@@ -71,14 +71,6 @@ export default function StudentProfileScreen() {
       </View>
 
       <AppearanceSettings />
-      <Pressable style={[styles.resumeButton, { backgroundColor: '#FFF0C2', borderColor: '#F6D982' }]} onPress={() => router.push('/(student)/resume-builder' as Href)}>
-        <Ionicons name="document-text-outline" size={21} color="#D45772" />
-        <View style={styles.focusButtonText}>
-          <Text style={styles.resumeButtonTitle}>Resume Builder</Text>
-          <Text style={styles.resumeButtonSubtitle}>Create an A4-ready resume from a built-in template</Text>
-        </View>
-        <Ionicons name="chevron-forward" size={20} color="#D45772" />
-      </Pressable>
       <Pressable style={[styles.focusButton, { backgroundColor: colors.primary }]} onPress={() => router.push('/(student)/focus-blocker' as Href)}>
         <Ionicons name="shield-checkmark-outline" size={21} color="#fff" />
         <View style={styles.focusButtonText}>
@@ -206,16 +198,6 @@ const createStyles = (theme: AppTheme) =>
       alignItems: 'center',
       gap: spacing.sm,
     },
-    resumeButton: {
-      borderRadius: borderRadius.md,
-      borderWidth: 1,
-      padding: spacing.md,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.sm,
-    },
-    resumeButtonTitle: { color: '#29233D', fontSize: 16, fontWeight: '800' },
-    resumeButtonSubtitle: { color: '#706477', fontSize: 12, marginTop: 2 },
     focusButtonText: { flex: 1 },
     focusButtonTitle: { color: '#fff', fontSize: 16, fontWeight: '800' },
     focusButtonSubtitle: { color: 'rgba(255,255,255,.8)', fontSize: 12, marginTop: 2 },

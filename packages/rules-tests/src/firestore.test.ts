@@ -130,175 +130,6 @@ describe('Firestore — departments', () => {
   });
 });
 
-describe('Firestore — odRequests', () => {
-  it('allows student to read own requests', async () => {
-    await seed(IDS);
-    await assertSucceeds(getDoc(doc(authedDb(IDS.studentA), COLLECTIONS.OD_REQUESTS, IDS.requestDraft)));
-  });
-
-  it('allows HOD to read requests in their department', async () => {
-    await seed(IDS);
-    await assertSucceeds(getDoc(doc(authedDb(IDS.hod), COLLECTIONS.OD_REQUESTS, IDS.requestPending)));
-  });
-
-  it('denies HOD reading requests outside department', async () => {
-    await seed(IDS);
-    await assertFails(getDoc(doc(authedDb(IDS.hod), COLLECTIONS.OD_REQUESTS, IDS.requestOtherDept)));
-  });
-
-  it('allows student to create a DRAFT request', async () => {
-    await seed(IDS);
-    await assertSucceeds(
-      setDoc(doc(authedDb(IDS.studentA), COLLECTIONS.OD_REQUESTS, 'req-new-draft'), {
-        studentId: IDS.studentA,
-        studentUserId: IDS.studentA,
-        departmentId: IDS.deptCse,
-        hodUserId: IDS.hod,
-        eventName: 'Workshop',
-        purpose: 'Learning',
-        organizer: 'Dept',
-        location: 'Lab',
-        startDate: '2026-08-01',
-        endDate: '2026-08-01',
-        reason: 'Skill building',
-        status: 'DRAFT',
-      })
-    );
-  });
-
-  it('denies student creating request for another student', async () => {
-    await seed(IDS);
-    await assertFails(
-      setDoc(doc(authedDb(IDS.studentA), COLLECTIONS.OD_REQUESTS, 'req-spoof'), {
-        studentId: IDS.studentB,
-        studentUserId: IDS.studentB,
-        departmentId: IDS.deptCse,
-        hodUserId: IDS.hod,
-        eventName: 'Spoof',
-        purpose: 'Bad',
-        organizer: 'X',
-        location: 'Y',
-        startDate: '2026-08-01',
-        endDate: '2026-08-01',
-        reason: 'No',
-        status: 'DRAFT',
-      })
-    );
-  });
-
-  it('denies student escalating status to APPROVED', async () => {
-    await seed(IDS);
-    await assertFails(
-      updateDoc(doc(authedDb(IDS.studentA), COLLECTIONS.OD_REQUESTS, IDS.requestDraft), {
-        status: 'APPROVED',
-      })
-    );
-  });
-
-  it('allows student to update their DRAFT request', async () => {
-    await seed(IDS);
-    await assertSucceeds(
-      updateDoc(doc(authedDb(IDS.studentA), COLLECTIONS.OD_REQUESTS, IDS.requestDraft), {
-        eventName: 'Updated Hackathon',
-      })
-    );
-  });
-
-  it('allows student to delete their DRAFT request', async () => {
-    await seed(IDS);
-    await assertSucceeds(
-      deleteDoc(doc(authedDb(IDS.studentA), COLLECTIONS.OD_REQUESTS, IDS.requestDraft))
-    );
-  });
-
-  it('denies student deleting submitted request', async () => {
-    await seed(IDS);
-    await assertFails(
-      deleteDoc(doc(authedDb(IDS.studentA), COLLECTIONS.OD_REQUESTS, IDS.requestPending))
-    );
-  });
-});
-
-describe('Firestore — odRequest documents subcollection', () => {
-  it('allows student to read documents on own request', async () => {
-    await seed(IDS);
-    await assertSucceeds(
-      getDoc(
-        doc(
-          authedDb(IDS.studentA),
-          COLLECTIONS.OD_REQUESTS,
-          IDS.requestDraft,
-          'documents',
-          'doc-001'
-        )
-      )
-    );
-  });
-
-  it('allows HOD to read documents on department request', async () => {
-    await seed(IDS);
-    await assertSucceeds(
-      getDoc(
-        doc(
-          authedDb(IDS.hod),
-          COLLECTIONS.OD_REQUESTS,
-          IDS.requestDraft,
-          'documents',
-          'doc-001'
-        )
-      )
-    );
-  });
-
-  it('allows student to add document metadata on DRAFT request', async () => {
-    await seed(IDS);
-    await assertSucceeds(
-      setDoc(
-        doc(
-          authedDb(IDS.studentA),
-          COLLECTIONS.OD_REQUESTS,
-          IDS.requestDraft,
-          'documents',
-          'doc-002'
-        ),
-        {
-          fileName: 'letter.pdf',
-          fileType: 'application/pdf',
-          fileSize: 2048,
-          storagePath: `odRequests/${IDS.requestDraft}/documents/letter.pdf`,
-          uploadedBy: IDS.studentA,
-        }
-      )
-    );
-  });
-});
-
-describe('Firestore — odPasses', () => {
-  it('allows student to read own pass', async () => {
-    await seed(IDS);
-    await assertSucceeds(getDoc(doc(authedDb(IDS.studentA), COLLECTIONS.OD_PASSES, IDS.passActive)));
-  });
-
-  it('allows HOD to read passes in department', async () => {
-    await seed(IDS);
-    await assertSucceeds(getDoc(doc(authedDb(IDS.hod), COLLECTIONS.OD_PASSES, IDS.passActive)));
-  });
-
-  it('denies all client writes to odPasses', async () => {
-    await seed(IDS);
-    await assertFails(
-      updateDoc(doc(authedDb(IDS.admin), COLLECTIONS.OD_PASSES, IDS.passActive), { status: 'REVOKED' })
-    );
-    await assertFails(
-      setDoc(doc(authedDb(IDS.studentA), COLLECTIONS.OD_PASSES, 'pass-new'), {
-        requestId: IDS.requestPending,
-        studentUserId: IDS.studentA,
-        status: 'ACTIVE',
-      })
-    );
-  });
-});
-
 describe('Firestore — notifications', () => {
   it('allows owner to read notifications', async () => {
     await seed(IDS);
@@ -330,9 +161,9 @@ describe('Firestore — notifications', () => {
         userId: IDS.studentA,
         title: 'Fake',
         body: 'Fake',
-        type: 'OD_APPROVED',
-        entityType: 'odRequest',
-        entityId: IDS.requestDraft,
+        type: 'EVENT_REGISTRATION_CONFIRMED',
+        entityType: 'eventRegistration',
+        entityId: 'event-registration-001',
         isRead: false,
       })
     );
@@ -526,14 +357,6 @@ describe('Firestore — server-only collections', () => {
     );
   });
 
-  it('denies all access to odPassSecrets', async () => {
-    await seed(IDS);
-    await assertFails(getDoc(doc(authedDb(IDS.admin), COLLECTIONS.OD_PASS_SECRETS, IDS.passSecret)));
-    await assertFails(
-      setDoc(doc(authedDb(IDS.admin), COLLECTIONS.OD_PASS_SECRETS, 'secret-new'), { plainToken: 'x' })
-    );
-  });
-
   it('denies client device token writes', async () => {
     await seed(IDS);
     await assertFails(
@@ -552,17 +375,4 @@ describe('Firestore — server-only collections', () => {
     );
   });
 
-  it('allows admin to read verification logs', async () => {
-    await seed(IDS);
-    await assertSucceeds(
-      getDoc(doc(authedDb(IDS.admin), COLLECTIONS.VERIFICATION_LOGS, IDS.verificationLog))
-    );
-  });
-
-  it('denies non-admin verification log reads', async () => {
-    await seed(IDS);
-    await assertFails(
-      getDoc(doc(authedDb(IDS.hod), COLLECTIONS.VERIFICATION_LOGS, IDS.verificationLog))
-    );
-  });
 });
