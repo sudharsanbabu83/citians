@@ -3,7 +3,7 @@ export { healthCheck } from './health';
 export { registerDeviceToken, markNotificationRead } from './notifications';
 
 export { provisionUser } from './admin';
-export { setUserAccountStatus } from './superAdmin';
+export { setUserAccountStatus, deleteStudentAccount } from './superAdmin';
 export { registerStudent, setupUsername } from './auth';
 
 export {

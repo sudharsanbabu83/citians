@@ -1,8 +1,8 @@
-import { lazy, Suspense, useEffect, type ComponentType, type ReactNode } from 'react';
+import { lazy, Suspense, type ComponentType, type ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 
 import { Layout } from './components/Layout';
-import { connectFirebaseEmulators } from './config/firebase';
+import { isLocalAdminPreview } from './config/authMode';
 import { useAuth } from './context/AuthContext';
 
 function lazyNamed<T extends Record<string, ComponentType>>(loader: () => Promise<T>, name: keyof T) {
@@ -25,6 +25,8 @@ const OpeningSpotlightsPage = lazyNamed(() => import('./pages/OpeningSpotlightsP
 function RequireAdmin({ children }: { children: ReactNode }) {
   const { profile, isLoading } = useAuth();
 
+  if (isLocalAdminPreview) return <>{children}</>;
+
   if (isLoading) {
     return (
       <div className="login-page">
@@ -43,7 +45,7 @@ function RequireAdmin({ children }: { children: ReactNode }) {
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
+      <Route path="/login" element={isLocalAdminPreview ? <Navigate to="/" replace /> : <LoginPage />} />
       <Route
         element={
           <RequireAdmin>
@@ -69,9 +71,5 @@ function AppRoutes() {
 }
 
 export default function App() {
-  useEffect(() => {
-    connectFirebaseEmulators();
-  }, []);
-
   return <Suspense fallback={<div className="login-page"><p>Loading…</p></div>}><AppRoutes /></Suspense>;
 }

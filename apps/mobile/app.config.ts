@@ -54,7 +54,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         image: './assets/splash/butterfly-transparent.png',
         imageWidth: 280,
         resizeMode: 'contain',
-        backgroundColor: '#000000',
+        backgroundColor: '#001861',
       },
     ],
     [

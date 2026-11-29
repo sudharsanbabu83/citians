@@ -227,6 +227,20 @@
       ]
     },
     {
+      "collectionGroup": "videoPosts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "isPublished",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "codingQuestions",
       "queryScope": "COLLECTION",
       "fields": [

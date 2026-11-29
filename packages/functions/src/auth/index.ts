@@ -45,8 +45,10 @@ export const registerStudent = onCall(callableOptions, async (request) => {
 
   const requestedDepartment = input.departmentId.trim();
   let departmentId = requestedDepartment || 'unassigned';
-  let deptSnap = await db.collection(COLLECTIONS.DEPARTMENTS).doc(departmentId).get();
-  if (!deptSnap.exists && departmentId !== 'unassigned') {
+  let deptSnap = departmentId.includes('/')
+    ? null
+    : await db.collection(COLLECTIONS.DEPARTMENTS).doc(departmentId).get();
+  if (!deptSnap?.exists && departmentId !== 'unassigned') {
     const departments = await db.collection(COLLECTIONS.DEPARTMENTS).get();
     const normalized = requestedDepartment.toLowerCase();
     const aliases = normalized
@@ -60,11 +62,12 @@ export const registerStudent = onCall(callableOptions, async (request) => {
         return candidate === normalized || aliases.includes(candidate);
       });
     });
-    if (!match) throw new HttpsError('not-found', 'Department not found. Enter the exact department name or code.');
-    departmentId = match.id;
-    deptSnap = match;
+    if (match) {
+      departmentId = match.id;
+      deptSnap = match;
+    }
   }
-  if (!deptSnap.exists && departmentId === 'unassigned') {
+  if (!deptSnap?.exists && departmentId === 'unassigned') {
     await db.collection(COLLECTIONS.DEPARTMENTS).doc(departmentId).set({
       name: 'Unassigned', code: 'UNASSIGNED', isActive: true,
       createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),

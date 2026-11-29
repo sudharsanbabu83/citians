@@ -23,6 +23,8 @@ export default function StudentLayout() {
   const leetcodeHeader = useStackLogoHeaderOptions('Code Together');
   const networkHeader = useStackLogoHeaderOptions('Campus Network');
   const networkFeedHeader = useStackLogoHeaderOptions('Network Feed');
+  const savedVideosHeader = useStackLogoHeaderOptions('Saved Videos');
+  const videoUploadHeader = useStackLogoHeaderOptions('Upload Video');
 
   if (!isAuthLoading && user && needsProfileSetup) {
     return <Redirect href={SETUP_PROFILE_ROUTE} />;
@@ -41,6 +43,7 @@ export default function StudentLayout() {
     '/events/create',
     '/events/my-events',
     '/events/my-registrations',
+    '/video-upload',
   ].some((path) => pathname.includes(path)) || /\/events\/[^/]+\/(attendees|ticket|scan|announcements)$/.test(pathname);
 
   if (!isAuthLoading && !user && needsSignIn) {
@@ -67,6 +70,8 @@ export default function StudentLayout() {
       <Stack.Screen name="network" options={networkHeader} />
       <Stack.Screen name="network/[id]" options={networkHeader} />
       <Stack.Screen name="network-feed" options={networkFeedHeader} />
+      <Stack.Screen name="saved-videos" options={savedVideosHeader} />
+      <Stack.Screen name="video-upload" options={videoUploadHeader} />
       </Stack>
     </View>
   );

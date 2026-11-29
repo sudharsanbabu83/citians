@@ -23,6 +23,8 @@ import { usePublishedCompetitions } from '@/src/hooks/useCompetitions';
 import { countOpenRegistrations, formatPlatformLabel } from '@/src/lib/competitions';
 import { borderRadius, fontFamilies, spacing } from '@/src/theme';
 
+const COMPETITION_BLUE = '#315BFF';
+
 const FILTERS: Array<{ key: CompetitionPlatform | 'ALL'; label: string }> = [
   { key: 'ALL', label: 'All' },
   ...COMPETITION_PLATFORMS.map((platform) => ({
@@ -91,7 +93,7 @@ export default function StudentCompetitionsScreen() {
 
       {isLoading ? (
         <View style={styles.centered}>
-          <ActivityIndicator color={colors.primary} size="large" />
+          <ActivityIndicator color={COMPETITION_BLUE} size="large" />
         </View>
       ) : isError ? (
         <View style={[styles.card, styles.cardShadow, styles.centered]}>
@@ -137,7 +139,7 @@ const createStyles = (theme: AppTheme) =>
   container: { flex: 1, backgroundColor: theme.colors.background },
   content: { padding: spacing.md },
   hero: {
-    backgroundColor: theme.colors.primary,
+    backgroundColor: COMPETITION_BLUE,
     borderRadius: borderRadius.xl,
     padding: spacing.lg,
     marginBottom: spacing.lg,
@@ -184,7 +186,7 @@ const createStyles = (theme: AppTheme) =>
     borderWidth: 1,
     borderColor: theme.colors.border,
   },
-  filterChipActive: { backgroundColor: theme.colors.primary, borderColor: theme.colors.primary },
+  filterChipActive: { backgroundColor: COMPETITION_BLUE, borderColor: COMPETITION_BLUE },
   filterText: { fontSize: 13, fontWeight: '600', color: theme.colors.textMuted },
   filterTextActive: { color: theme.colors.white },
   card: {
@@ -201,7 +203,7 @@ const createStyles = (theme: AppTheme) =>
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: borderRadius.sm,
-    backgroundColor: theme.colors.primary,
+    backgroundColor: COMPETITION_BLUE,
   },
   retryText: { color: theme.colors.white, fontWeight: '600' },
 });

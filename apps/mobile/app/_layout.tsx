@@ -62,6 +62,7 @@ function RootNavigator() {
           <Stack.Screen name="(hod)" options={{ headerShown: false }} />
           <Stack.Screen name="(admin)" options={{ headerShown: false }} />
           <Stack.Screen name="(competitions-admin)" options={{ headerShown: false }} />
+          <Stack.Screen name="admin-access" options={{ headerShown: false, presentation: 'modal' }} />
         </Stack>
       </View>
     </View>

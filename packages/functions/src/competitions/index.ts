@@ -28,7 +28,7 @@ async function getCompetitionOrThrow(competitionId: string) {
 export const createCompetition = onCall(
   callableOptions,
   async (request): Promise<CreateCompetitionResult> => {
-    const auth = await assertRole(request, ['COMPETITIONS_ADMIN']);
+    const auth = await assertRole(request, ['COMPETITIONS_ADMIN', 'ADMIN']);
     const input = createCompetitionInputSchema.parse(request.data);
 
     const ref = db.collection(COLLECTIONS.COMPETITIONS).doc();
@@ -68,7 +68,7 @@ export const createCompetition = onCall(
 );
 
 export const updateCompetition = onCall(callableOptions, async (request) => {
-  const auth = await assertRole(request, ['COMPETITIONS_ADMIN']);
+  const auth = await assertRole(request, ['COMPETITIONS_ADMIN', 'ADMIN']);
   const input = updateCompetitionInputSchema.parse(request.data);
   const { id, ref, data } = await getCompetitionOrThrow(input.competitionId);
 
@@ -116,7 +116,7 @@ export const updateCompetition = onCall(callableOptions, async (request) => {
 });
 
 export const cancelCompetition = onCall(callableOptions, async (request) => {
-  const auth = await assertRole(request, ['COMPETITIONS_ADMIN']);
+  const auth = await assertRole(request, ['COMPETITIONS_ADMIN', 'ADMIN']);
   const input = cancelCompetitionInputSchema.parse(request.data);
   const { id, ref, data } = await getCompetitionOrThrow(input.competitionId);
 

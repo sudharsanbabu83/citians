@@ -128,7 +128,7 @@ export const registerStudentInputSchema = z
     username: usernameSchema,
     phone: z.string().trim().regex(/^\+?[0-9][0-9\s-]{7,17}$/, 'Enter a valid phone number.'),
     registerNumber: z.string().min(1).max(40),
-    departmentId: z.string().min(1),
+    departmentId: z.string().trim().min(1).max(120, 'Department must be at most 120 characters.'),
     year: z.string().min(1).max(20),
     section: z.string().min(1).max(20),
   });
@@ -497,11 +497,13 @@ export const userSessionSchema = z.object({
 
 export const claimUserSessionInputSchema = z.object({
   sessionId: z.string().min(8).max(128),
-  deviceLabel: z.string().max(120).optional(),
-  platform: z.string().max(40).optional(),
-  appVersion: z.string().max(40).optional(),
-  buildVersion: z.string().max(40).optional(),
-  osVersion: z.string().max(40).optional(),
+  // Expo's web/native metadata APIs can serialize unavailable values as null.
+  // Treat those optional fields as absent so a valid sign-in isn't rejected.
+  deviceLabel: z.string().max(120).nullish(),
+  platform: z.string().max(40).nullish(),
+  appVersion: z.string().max(40).nullish(),
+  buildVersion: z.string().max(40).nullish(),
+  osVersion: z.string().max(40).nullish(),
 });
 
 export const refreshUserSessionInputSchema = z.object({

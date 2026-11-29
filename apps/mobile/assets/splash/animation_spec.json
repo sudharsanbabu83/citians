@@ -1,7 +1,7 @@
 {
   "name": "Citians Butterfly Splash",
   "duration_ms": 3000,
-  "background": "#000000",
+  "background": "#001861",
   "assets": {
     "wordmark": "citians_wordmark.png",
     "butterfly": "butterfly.png",

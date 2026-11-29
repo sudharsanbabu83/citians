@@ -27,18 +27,18 @@ export type ThemeColors = {
   inverseText: string;
 };
 
-/** Citians Pop — energetic violet, coral and teal on soft lavender surfaces. */
+/** Citians Pop — clean white surfaces with energetic violet, coral and teal accents. */
 export const lightColors: ThemeColors = {
   primary: '#6C4CF6',
   primaryLight: '#9178FF',
   secondary: '#FF4D8D',
   link: '#5B3DE1',
-  background: '#F8F7FF',
+  background: '#FFFFFF',
   surface: '#FFFFFF',
-  surfaceElevated: '#F0EDFF',
-  border: '#E5E0FA',
-  text: '#272343',
-  textMuted: '#716B8B',
+  surfaceElevated: '#F7F7F7',
+  border: '#E5E5E5',
+  text: '#000000',
+  textMuted: '#6B6B6B',
   success: '#079A83',
   successBg: '#DDF8F1',
   warning: '#D66B13',
@@ -46,13 +46,13 @@ export const lightColors: ThemeColors = {
   error: '#E63D67',
   errorBg: '#FFE5EC',
   white: '#FFFFFF',
-  accentBg: '#EEE9FF',
-  accentBorder: '#D7CDFB',
-  inputBg: '#F3F0FF',
+  accentBg: '#F5F5F5',
+  accentBorder: '#E5E5E5',
+  inputBg: '#F2F2F2',
   tabBar: '#FFFFFF',
   tabActive: '#6C4CF6',
-  navBackground: '#FCFBFF',
-  navForeground: '#352A72',
+  navBackground: '#FFFFFF',
+  navForeground: '#000000',
   heroOverlay: 'rgba(108,76,246,0.09)',
   inverseText: '#FFFFFF',
 };

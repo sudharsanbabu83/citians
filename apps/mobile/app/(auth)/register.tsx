@@ -51,7 +51,7 @@ const registerSchema = z
     password: z.string().min(6, 'Password must be at least 6 characters'),
     confirmPassword: z.string().min(6, 'Confirm your password'),
     registerNumber: z.string().min(1, 'Register number is required').max(40),
-    departmentId: z.string().trim().min(1, 'Department is required'),
+    departmentId: z.string().trim().min(1, 'Department is required').max(120, 'Department must be at most 120 characters'),
     year: z.string().min(1, 'Select your year'),
     section: z.string().trim().min(1, 'Section is required').max(20),
   })
@@ -298,12 +298,13 @@ export default function RegisterScreen() {
             render={({ field: { onChange, onBlur, value } }) => (
               <TextInput
                 style={[styles.input, errors.departmentId && styles.inputError]}
-                placeholder="e.g. Computer Science and Engineering or CSE"
+                placeholder="Enter your department name"
                 placeholderTextColor={colors.textMuted}
                 onBlur={onBlur}
                 onChangeText={onChange}
                 value={value}
                 editable={!isProfileLoading}
+                maxLength={120}
               />
             )}
           />

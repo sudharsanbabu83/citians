@@ -97,7 +97,18 @@ export const claimUserSession = onCall(callableOptions, async (request) => {
     throw new HttpsError('invalid-argument', parsed.error.errors[0]?.message ?? 'Invalid input.');
   }
 
-  await upsertActiveSession(auth.uid, parsed.data.sessionId, parsed.data);
+  const { sessionId, ...inputMetadata } = parsed.data;
+  const metadata = Object.fromEntries(
+    Object.entries(inputMetadata).filter(([, value]) => typeof value === 'string')
+  ) as {
+    deviceLabel?: string;
+    platform?: string;
+    appVersion?: string;
+    buildVersion?: string;
+    osVersion?: string;
+  };
+
+  await upsertActiveSession(auth.uid, sessionId, metadata);
   return { success: true as const };
 });
 

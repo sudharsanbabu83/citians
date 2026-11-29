@@ -32,10 +32,10 @@ export function useCompetition(competitionId: string | undefined) {
   });
 }
 
-export function useAdminCompetitions(userId: string | undefined) {
+export function useAdminCompetitions(userId: string | undefined, includeAll = false) {
   return useQuery({
-    queryKey: ['competitions', 'admin', userId],
-    queryFn: () => fetchAdminCompetitions(userId!),
+    queryKey: ['competitions', 'admin', userId, includeAll],
+    queryFn: () => fetchAdminCompetitions(userId!, includeAll),
     enabled: !!userId,
     staleTime: 30_000,
     refetchOnMount: 'always',

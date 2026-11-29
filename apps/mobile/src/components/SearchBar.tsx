@@ -32,7 +32,7 @@ export function SearchBar({
 
   return (
     <View style={[styles.wrap, compact && styles.wrapCompact, style]}>
-      <Ionicons name="search-outline" size={compact ? 16 : 18} color={colors.textMuted} />
+      <Ionicons name="search-outline" size={compact ? 16 : 18} color={colors.text} />
       <TextInput
         style={[styles.input, compact && styles.inputCompact]}
         value={value}

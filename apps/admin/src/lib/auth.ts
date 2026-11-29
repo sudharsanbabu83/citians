@@ -37,8 +37,11 @@ export async function signOut(): Promise<void> {
   await firebaseSignOut(auth);
 }
 
-export function subscribeToAuth(callback: (user: FirebaseUser | null) => void): () => void {
-  return onAuthStateChanged(auth, callback);
+export function subscribeToAuth(
+  callback: (user: FirebaseUser | null) => void,
+  onError?: (error: Error) => void
+): () => void {
+  return onAuthStateChanged(auth, callback, onError);
 }
 
 export async function loadUserProfile(uid: string): Promise<User | null> {

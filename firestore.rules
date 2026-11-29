@@ -390,6 +390,62 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    // Campus videos can currently be published by active students. Uploads are
+    // stored under the creator's UID and likes remain transactionally counted.
+    match /videoPosts/{postId} {
+      function validLikeCountChange() {
+        let changed = request.resource.data.diff(resource.data).affectedKeys();
+        let likePath = /databases/$(database)/documents/videoPosts/$(postId)/likes/$(request.auth.uid);
+        return isStudent()
+          && changed.hasOnly(['likeCount', 'updatedAt'])
+          && request.resource.data.updatedAt == request.time
+          && (( !exists(likePath) && existsAfter(likePath)
+                && request.resource.data.likeCount == resource.data.likeCount + 1)
+            || (exists(likePath) && !existsAfter(likePath)
+                && resource.data.likeCount > 0
+                && request.resource.data.likeCount == resource.data.likeCount - 1));
+      }
+
+      allow read: if isAdmin() || (isActiveUser() && resource.data.isPublished == true);
+      allow create: if (isAdmin() || isStudent())
+        && request.resource.data.creatorId == request.auth.uid
+        && request.resource.data.creatorName == userDoc().name
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 1
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.caption is string
+        && request.resource.data.caption.size() <= 1200
+        && request.resource.data.storagePath is string
+        && request.resource.data.storagePath.matches('campusVideos/' + request.auth.uid + '/.*')
+        && request.resource.data.videoUrl is string
+        && request.resource.data.videoUrl.matches('https?://.*')
+        && request.resource.data.likeCount == 0
+        && request.resource.data.isPublished == true
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin() || validLikeCountChange();
+      allow delete: if isAdmin();
+
+      match /likes/{userId} {
+        allow read: if isActiveUser();
+        allow create: if isStudent()
+          && request.auth.uid == userId
+          && request.resource.data.userId == userId
+          && request.resource.data.createdAt == request.time;
+        allow delete: if isStudent() && request.auth.uid == userId;
+        allow update: if false;
+      }
+    }
+
+    match /savedVideos/{userId}/videos/{videoId} {
+      allow read: if isActiveUser() && request.auth.uid == userId;
+      allow create: if isStudent()
+        && request.auth.uid == userId
+        && request.resource.data.videoId == videoId
+        && request.resource.data.savedAt == request.time;
+      allow delete: if isStudent() && request.auth.uid == userId;
+      allow update: if false;
+    }
+
     // -------------------------------------------------------------------------
     // codingQuestions — student-contributed coding practice and solutions
     // -------------------------------------------------------------------------

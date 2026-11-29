@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { router } from 'expo-router';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { Controller, useForm } from 'react-hook-form';
 
@@ -103,6 +103,15 @@ export default function LoginScreen() {
   const responsive = useResponsiveLayout();
 
   const collegeDomain = getCollegeEmailDomain();
+  const logoTaps = useRef<number[]>([]);
+  const handleLogoTap = () => {
+    const now = Date.now();
+    logoTaps.current = [...logoTaps.current.filter((time) => now - time < 2500), now];
+    if (logoTaps.current.length >= 7) {
+      logoTaps.current = [];
+      router.push('/admin-access');
+    }
+  };
 
 
 
@@ -183,7 +192,9 @@ export default function LoginScreen() {
 
           <View style={styles.heroBrand}>
 
-            <AppLogo size={72} />
+            <Pressable onPress={handleLogoTap} accessibilityLabel="Citians logo">
+              <AppLogo size={72} />
+            </Pressable>
 
             <View style={styles.heroText}>
 

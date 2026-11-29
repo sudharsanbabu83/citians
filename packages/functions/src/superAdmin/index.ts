@@ -16,7 +16,7 @@ const accountStatusSchema = z.object({
 
 /** Disable or restore an account in both Firebase Auth and its app profile. */
 export const setUserAccountStatus = onCall(callableOptions, async (request) => {
-  const actor = await assertRole(request, ['SUPER_ADMIN']);
+  const actor = await assertRole(request, ['ADMIN', 'SUPER_ADMIN']);
   const parsed = accountStatusSchema.safeParse(request.data);
   if (!parsed.success) throw new HttpsError('invalid-argument', parsed.error.errors[0]?.message);
 
@@ -28,8 +28,8 @@ export const setUserAccountStatus = onCall(callableOptions, async (request) => {
   const targetRef = db.collection(COLLECTIONS.USERS).doc(input.userId);
   const target = await targetRef.get();
   if (!target.exists) throw new HttpsError('not-found', 'User not found.');
-  if (target.data()?.role === 'SUPER_ADMIN') {
-    throw new HttpsError('permission-denied', 'Super Admin accounts cannot be changed here.');
+  if (target.data()?.role !== 'STUDENT') {
+    throw new HttpsError('permission-denied', 'Only student accounts can be changed here.');
   }
 
   await auth.updateUser(input.userId, { disabled: !input.isActive });
@@ -49,4 +49,27 @@ export const setUserAccountStatus = onCall(callableOptions, async (request) => {
     metadata: { isActive: input.isActive, reason: input.reason },
   });
   return { userId: input.userId, isActive: input.isActive };
+});
+
+/** Permanently remove a student account and its login credentials. */
+export const deleteStudentAccount = onCall(callableOptions, async (request) => {
+  const actor = await assertRole(request, ['ADMIN', 'SUPER_ADMIN']);
+  const parsed = z.object({ userId: z.string().min(1), reason: z.string().trim().min(3).max(500) }).safeParse(request.data);
+  if (!parsed.success) throw new HttpsError('invalid-argument', parsed.error.errors[0]?.message);
+  const { userId, reason } = parsed.data;
+  if (userId === actor.uid) throw new HttpsError('failed-precondition', 'You cannot remove your own account.');
+  const userRef = db.collection(COLLECTIONS.USERS).doc(userId);
+  const userSnap = await userRef.get();
+  if (!userSnap.exists) throw new HttpsError('not-found', 'Student not found.');
+  if (userSnap.data()?.role !== 'STUDENT') throw new HttpsError('permission-denied', 'Only student accounts can be removed.');
+  await writeAuditLog({ actorUserId: actor.uid, action: AUDIT_ACTIONS.STUDENT_ACCOUNT_DELETED, entityType: 'user', entityId: userId, metadata: { reason, email: userSnap.data()?.email ?? null } });
+  try { await auth.deleteUser(userId); } catch (error) {
+    if ((error as { code?: string }).code !== 'auth/user-not-found') throw error;
+  }
+  await db.recursiveDelete(userRef);
+  await db.recursiveDelete(db.collection(COLLECTIONS.STUDENTS).doc(userId));
+  await db.recursiveDelete(db.collection(COLLECTIONS.NETWORK_PROFILES).doc(userId));
+  const matches = await db.collection(COLLECTIONS.STUDENTS).where('userId', '==', userId).get();
+  await Promise.all(matches.docs.map((student) => db.recursiveDelete(student.ref)));
+  return { userId, deleted: true };
 });

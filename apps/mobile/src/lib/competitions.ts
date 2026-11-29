@@ -156,14 +156,12 @@ export async function fetchCompetitionById(
 }
 
 export async function fetchAdminCompetitions(
-  userId: string
+  userId: string,
+  includeAll = false
 ): Promise<CompetitionWithId[]> {
-  const q = query(
-    collection(db, COLLECTIONS.COMPETITIONS),
-    where('createdByUserId', '==', userId),
-    orderBy('createdAt', 'desc'),
-    limit(50)
-  );
+  const q = includeAll
+    ? query(collection(db, COLLECTIONS.COMPETITIONS), orderBy('createdAt', 'desc'), limit(50))
+    : query(collection(db, COLLECTIONS.COMPETITIONS), where('createdByUserId', '==', userId), orderBy('createdAt', 'desc'), limit(50));
 
   const snapshot = await getDocs(q);
   return snapshot.docs.map((d) => mapCompetition(d.id, d.data() as Competition));

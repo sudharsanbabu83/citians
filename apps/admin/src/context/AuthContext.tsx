@@ -10,6 +10,7 @@ import {
 import type { User as FirebaseUser } from 'firebase/auth';
 import type { User } from '@campusflow/shared';
 
+import { isLocalAdminPreview } from '../config/authMode';
 import { loadUserProfile, mapAuthError, signIn as authSignIn, signOut as authSignOut, subscribeToAuth } from '../lib/auth';
 
 interface AuthContextValue {
@@ -31,18 +32,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (isLocalAdminPreview) {
+      setIsLoading(false);
+      return;
+    }
+
+    const startupTimeout = window.setTimeout(() => {
+      setAuthError('Authentication is taking longer than expected. Check that the Firebase emulator is running, then refresh.');
+      setIsLoading(false);
+    }, 8_000);
+
     const unsubscribe = subscribeToAuth(async (user) => {
+      window.clearTimeout(startupTimeout);
       setFirebaseUser(user);
       if (!user) {
         setProfile(null);
+        setAuthError(null);
         setIsLoading(false);
         return;
       }
-      const loaded = await loadUserProfile(user.uid);
-      setProfile(loaded);
+      setIsLoading(true);
+      try {
+        const loaded = await loadUserProfile(user.uid);
+        setProfile(loaded);
+      } catch (error) {
+        setProfile(null);
+        setAuthError(mapAuthError(error));
+      } finally {
+        setIsLoading(false);
+      }
+    }, (error) => {
+      window.clearTimeout(startupTimeout);
+      setFirebaseUser(null);
+      setProfile(null);
+      setAuthError(mapAuthError(error));
       setIsLoading(false);
     });
-    return unsubscribe;
+    return () => {
+      window.clearTimeout(startupTimeout);
+      unsubscribe();
+    };
   }, []);
 
   const signIn = useCallback(async (email: string, password: string) => {

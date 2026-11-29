@@ -31,6 +31,7 @@ export default function CompetitionsAdminDashboard() {
   const bottomPadding = useBottomContentPadding({ extra: spacing.md, includeTabBar: true });
   const profile = useAuthStore((s) => s.profile);
   const user = useAuthStore((s) => s.user);
+  const isAppAdmin = profile?.role === 'ADMIN' || profile?.role === 'SUPER_ADMIN';
   const firstName = profile ? getFirstName(profile.name) : 'Admin';
 
   const {
@@ -39,7 +40,7 @@ export default function CompetitionsAdminDashboard() {
     isError,
     refetch,
     isRefetching,
-  } = useAdminCompetitions(user?.uid);
+  } = useAdminCompetitions(user?.uid, isAppAdmin);
 
   const publishedCount = competitions.filter((c) => c.status === 'PUBLISHED').length;
   const draftCount = competitions.filter((c) => c.status === 'DRAFT').length;
@@ -52,7 +53,7 @@ export default function CompetitionsAdminDashboard() {
     >
       <View style={[styles.hero, styles.heroShadow]}>
         <Text style={styles.heroGreeting}>Welcome, {firstName}</Text>
-        <Text style={styles.heroTitle}>Competitions Admin</Text>
+        <Text style={styles.heroTitle}>{isAppAdmin ? 'App admin' : 'Competitions Admin'}</Text>
         <Text style={styles.heroSubtitle}>
           Curate hackathons from Devpost, HackerEarth, Unstop and more for all students.
         </Text>
@@ -87,7 +88,7 @@ export default function CompetitionsAdminDashboard() {
         <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
       </Pressable>
 
-      <Text style={styles.sectionLabel}>Your listings</Text>
+      <Text style={styles.sectionLabel}>{isAppAdmin ? 'All listings' : 'Your listings'}</Text>
       <View style={[styles.card, styles.cardShadow]}>
         {isLoading ? (
           <ActivityIndicator color={colors.primary} style={styles.loader} />

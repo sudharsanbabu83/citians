@@ -13,7 +13,7 @@ export default function CompetitionsAdminLayout() {
     return <Redirect href="/login" />;
   }
 
-  if (!isAuthLoading && profile && profile.role !== 'COMPETITIONS_ADMIN') {
+  if (!isAuthLoading && profile && !['COMPETITIONS_ADMIN', 'ADMIN', 'SUPER_ADMIN'].includes(profile.role)) {
     return <Redirect href={getRoleHomeRoute(profile.role)} />;
   }
 

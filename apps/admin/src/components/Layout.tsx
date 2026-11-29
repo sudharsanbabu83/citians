@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 
+import { isLocalAdminPreview } from '../config/authMode';
 import { useAuth } from '../context/AuthContext';
 
 const navItems = [
@@ -43,12 +44,19 @@ export function Layout() {
       </aside>
       <div className="admin-main">
         <header className="admin-topbar">
-          <span>{profile?.name ?? 'Admin'}</span>
-          <button type="button" className="btn btn-secondary" onClick={handleSignOut}>
-            Sign out
-          </button>
+          {isLocalAdminPreview ? <span>Local admin preview</span> : <span>{profile?.name ?? 'Admin'}</span>}
+          {!isLocalAdminPreview ? (
+            <button type="button" className="btn btn-secondary" onClick={handleSignOut}>
+              Sign out
+            </button>
+          ) : null}
         </header>
         <main className="admin-content">
+          {isLocalAdminPreview ? (
+            <div className="error-banner" role="status">
+              Local preview skips the login screen. Firebase data and admin actions still require a valid admin account.
+            </div>
+          ) : null}
           <Outlet />
         </main>
       </div>

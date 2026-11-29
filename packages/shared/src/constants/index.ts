@@ -107,6 +107,8 @@ export const COLLECTIONS = {
   NETWORK_POSTS: 'networkPosts',
   NETWORK_POST_COMMENTS: 'networkPostComments',
   NETWORK_POST_FLAGS: 'networkPostFlags',
+  VIDEO_POSTS: 'videoPosts',
+  SAVED_VIDEOS: 'savedVideos',
 } as const;
 
 /** Max time another device can stay "logged in" without activity before a new login is allowed. */
@@ -132,6 +134,7 @@ export const AUDIT_ACTIONS = {
   COMPETITION_UPDATED: 'COMPETITION_UPDATED',
   COMPETITION_CANCELLED: 'COMPETITION_CANCELLED',
   USER_ACCOUNT_STATUS_CHANGED: 'USER_ACCOUNT_STATUS_CHANGED',
+  STUDENT_ACCOUNT_DELETED: 'STUDENT_ACCOUNT_DELETED',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];

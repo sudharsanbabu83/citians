@@ -10,6 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 const WORDMARK_RATIO = 2172 / 724;
+const SPLASH_BLUE = '#001861';
 // The landing asset is a square, two-wing butterfly with transparent padding.
 const BUTTERFLY_RATIO = 1;
 const FLIGHT_DURATION_MS = 2700;
@@ -104,7 +105,7 @@ export function SplashScreenView({ onAnimationComplete }: SplashScreenViewProps)
 
   return (
     <Animated.View style={[styles.container, splashStyle]} onLayout={onScreenLayout}>
-      <StatusBar barStyle="light-content" backgroundColor="#000000" />
+      <StatusBar barStyle="light-content" backgroundColor={SPLASH_BLUE} />
       <View style={styles.logoStage} pointerEvents="none">
         <Image source={require('../../assets/splash/citians_wordmark.png')} style={{ width: wordmarkWidth, height: wordmarkWidth / WORDMARK_RATIO }} resizeMode="contain" accessibilityLabel="Citians" onLayout={onWordmarkLayout} />
       </View>
@@ -114,7 +115,7 @@ export function SplashScreenView({ onAnimationComplete }: SplashScreenViewProps)
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000000', overflow: 'hidden' },
+  container: { flex: 1, backgroundColor: SPLASH_BLUE, overflow: 'hidden' },
   logoStage: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
   butterfly: { position: 'absolute', left: 0, top: 0 },
 });

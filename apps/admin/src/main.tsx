@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 
 import App from './App';
+import { connectFirebaseEmulators } from './config/firebase';
 import { AuthProvider } from './context/AuthContext';
 import './App.css';
 import './admin.css';
@@ -17,6 +18,8 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+connectFirebaseEmulators();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

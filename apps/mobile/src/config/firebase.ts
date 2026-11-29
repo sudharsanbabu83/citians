@@ -167,6 +167,11 @@ export const rejectEventRegistrationCallable = httpsCallable<
   { registrationId: string; status: string }
 >(functions, 'rejectEventRegistration');
 
+export const approveEventCallable = httpsCallable<{ eventId: string; reason?: string }, { eventId: string; status: string }>(functions, 'approveEvent');
+export const rejectEventCallable = httpsCallable<{ eventId: string; reason: string }, { eventId: string; status: string }>(functions, 'rejectEvent');
+export const setUserAccountStatusCallable = httpsCallable<{ userId: string; isActive: boolean; reason: string }, { userId: string; isActive: boolean }>(functions, 'setUserAccountStatus');
+export const deleteStudentAccountCallable = httpsCallable<{ userId: string; reason: string }, { userId: string; deleted: boolean }>(functions, 'deleteStudentAccount');
+
 export const removeEventAttendeeCallable = httpsCallable<
   { registrationId: string; reason?: string },
   { registrationId: string; status: string }

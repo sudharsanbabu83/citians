@@ -117,6 +117,7 @@ export async function fetchUserProfile(uid: string): Promise<User | null> {
 }
 
 async function fetchDepartmentName(departmentId: string): Promise<string> {
+  if (departmentId.includes('/')) return departmentId;
   const snap = await getDoc(doc(db, COLLECTIONS.DEPARTMENTS, departmentId));
   if (!snap.exists()) return departmentId;
   return (snap.data().name as string) ?? departmentId;
@@ -197,11 +198,13 @@ export async function loadAuthenticatedSession(
       throw new Error('Student profile is missing. Please contact an administrator.');
     }
 
-    const departmentId = roleProfile.data.departmentId;
-    const deptSnap = await getDoc(doc(db, COLLECTIONS.DEPARTMENTS, departmentId));
-    if (!deptSnap.exists()) {
-      await signOutUser();
-      throw new Error('College department data is missing. Please contact an administrator.');
+    if (profile.role === 'HOD') {
+      const departmentId = roleProfile.data.departmentId;
+      const deptSnap = await getDoc(doc(db, COLLECTIONS.DEPARTMENTS, departmentId));
+      if (!deptSnap.exists()) {
+        await signOutUser();
+        throw new Error('College department data is missing. Please contact an administrator.');
+      }
     }
   }
 
