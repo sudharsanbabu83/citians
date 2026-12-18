@@ -31,8 +31,8 @@ function toMillis(value: unknown): number | null {
 
 function isSessionStale(lastSeenAt: unknown): boolean {
   const ms = toMillis(lastSeenAt);
-  if (ms === null) return true;
-  return Date.now() - ms > USER_SESSION_MAX_INACTIVE_MS;
+  if (ms === null || !Number.isFinite(ms)) return true;
+  return Date.now() - ms >= USER_SESSION_MAX_INACTIVE_MS;
 }
 
 async function upsertActiveSession(
@@ -121,29 +121,30 @@ export const refreshUserSession = onCall(callableOptions, async (request) => {
   }
 
   const ref = sessionRef(auth.uid);
-  const snap = await ref.get();
+  await db.runTransaction(async transaction => {
+    const snap = await transaction.get(ref);
+    if (!snap.exists) {
+      transaction.set(ref, {
+        userId: auth.uid,
+        sessionId: parsed.data.sessionId,
+        ...(parsed.data.currentRoute !== undefined ? { currentRoute: parsed.data.currentRoute } : {}),
+        ...(parsed.data.currentFeature !== undefined ? { currentFeature: parsed.data.currentFeature } : {}),
+        lastSeenAt: FieldValue.serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
+      });
+      return;
+    }
 
-  if (!snap.exists) {
-    await ref.set({
-      userId: auth.uid,
-      sessionId: parsed.data.sessionId,
+    const existing = snap.data()!;
+    if ((existing.sessionId as string) !== parsed.data.sessionId) {
+      throw new HttpsError('failed-precondition', ACTIVE_USER_SESSION_MESSAGE);
+    }
+
+    transaction.update(ref, {
+      lastSeenAt: FieldValue.serverTimestamp(),
       ...(parsed.data.currentRoute !== undefined ? { currentRoute: parsed.data.currentRoute } : {}),
       ...(parsed.data.currentFeature !== undefined ? { currentFeature: parsed.data.currentFeature } : {}),
-      lastSeenAt: FieldValue.serverTimestamp(),
-      createdAt: FieldValue.serverTimestamp(),
     });
-    return { success: true as const };
-  }
-
-  const existing = snap.data()!;
-  if ((existing.sessionId as string) !== parsed.data.sessionId) {
-    throw new HttpsError('failed-precondition', ACTIVE_USER_SESSION_MESSAGE);
-  }
-
-  await ref.update({
-    lastSeenAt: FieldValue.serverTimestamp(),
-    ...(parsed.data.currentRoute !== undefined ? { currentRoute: parsed.data.currentRoute } : {}),
-    ...(parsed.data.currentFeature !== undefined ? { currentFeature: parsed.data.currentFeature } : {}),
   });
   return { success: true as const };
 });
@@ -157,11 +158,12 @@ export const releaseUserSession = onCall(callableOptions, async (request) => {
   }
 
   const ref = sessionRef(auth.uid);
-  const snap = await ref.get();
-
-  if (snap.exists && (snap.data()?.sessionId as string) === parsed.data.sessionId) {
-    await ref.delete();
-  }
+  await db.runTransaction(async transaction => {
+    const snap = await transaction.get(ref);
+    if (snap.exists && snap.data()?.sessionId === parsed.data.sessionId) {
+      transaction.delete(ref);
+    }
+  });
 
   return { success: true as const };
 });

@@ -1,7 +1,8 @@
 import QRCode from 'react-native-qrcode-svg';
 import { useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 
 import { useBottomContentPadding } from '@/src/hooks/useBottomContentPadding';
 import { getEventTicket } from '@/src/lib/eventsApi';
@@ -26,7 +27,7 @@ export default function EventTicketScreen() {
   });
 
   if (isLoading) {
-    return <View style={styles.center}><ActivityIndicator color={colors.primary} size="large" /></View>;
+    return <View style={styles.center}><ButterflyLoader color={colors.primary} size="large" /></View>;
   }
 
   if (isError || !ticket) {
@@ -35,7 +36,7 @@ export default function EventTicketScreen() {
         <Text style={styles.errorTitle}>Ticket unavailable</Text>
         <Text style={styles.errorCaption}>{error instanceof Error ? error.message : 'Your registration must be approved before a QR ticket is issued.'}</Text>
         <Pressable style={styles.retryButton} onPress={() => refetch()} disabled={isFetching}>
-          {isFetching ? <ActivityIndicator color={colors.white} /> : <Text style={styles.retryText}>Try again</Text>}
+          {isFetching ? <ButterflyLoader color={colors.white} /> : <Text style={styles.retryText}>Try again</Text>}
         </Pressable>
       </View>
     );

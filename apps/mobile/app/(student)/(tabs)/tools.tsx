@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { FocusEntry } from '@/src/features/focus/FocusEntry';
 import { router, type Href } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -23,6 +24,7 @@ export default function ToolsScreen() {
       <Text style={styles.heroText}>Practical tools to help you study, focus, and get ready for what comes next.</Text>
     </View>
     <Text style={styles.sectionTitle}>Student tools</Text>
+    <FocusEntry />
     <Pressable accessibilityRole="button" accessibilityLabel="Open AlgoMaster" onPress={() => router.push('/(student)/algomaster' as Href)} style={styles.toolCard}>
       <View style={styles.toolIcon}><Ionicons name="git-branch" size={25} color={TOOLS_GREEN} /></View>
       <View style={styles.toolCopy}><Text style={styles.toolTitle}>AlgoMaster</Text><Text style={styles.toolText}>Learn algorithms through interactive, step-by-step visualizations.</Text><View style={styles.toolAction}><Text style={styles.toolActionText}>Explore algorithms</Text><Ionicons name="arrow-forward" size={16} color={TOOLS_GREEN} /></View></View>

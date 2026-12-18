@@ -2,7 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import type React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { AppearanceSettings } from '@/src/components/AppearanceSettings';
 import { LogoutButton } from '@/src/components/LogoutButton';
 import { useBottomContentPadding } from '@/src/hooks/useBottomContentPadding';
 import { useThemedStyles } from '@/src/hooks/useThemedStyles';
@@ -36,7 +35,6 @@ export default function CompetitionsAdminProfileScreen() {
         <ProfileRow icon="mail-outline" label="Email" value={profile?.email ?? '—'} />
       </View>
 
-      <AppearanceSettings />
       <LogoutButton />
     </ScrollView>
   );

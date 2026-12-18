@@ -42,6 +42,14 @@
         "EXPO_PUBLIC_COLLEGE_EMAIL_DOMAIN": "citchennai.net"
       }
     },
+    "focus-preview": {
+      "extends": "preview",
+      "env": {
+        "EXPO_PUBLIC_CITIANS_FOCUS": "true",
+        "EXPO_PUBLIC_FOCUS_BLOCKING": "true",
+        "CITIANS_FOCUS_NATIVE": "true"
+      }
+    },
     "production": {
       "autoIncrement": true,
       "node": "20.19.4",

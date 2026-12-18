@@ -3,7 +3,8 @@ import * as DocumentPicker from 'expo-document-picker';
 import { router } from 'expo-router';
 import { deleteObject, getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 import type { DocumentPickerAsset } from 'expo-document-picker';
 
 import { storage } from '@/src/config/firebase';
@@ -11,6 +12,7 @@ import { useTheme } from '@/src/hooks/useTheme';
 import { useThemedStyles } from '@/src/hooks/useThemedStyles';
 import type { AppTheme } from '@/src/lib/themeStore';
 import { fetchAdminVideoPosts, publishVideoPost, type VideoPost } from '@/src/lib/videoFeed';
+import { readVideoMetadata } from '@/src/lib/videoDimensions';
 import { useAuthStore } from '@/src/lib/authStore';
 import { borderRadius, spacing } from '@/src/theme';
 
@@ -45,13 +47,14 @@ export default function AdminVideoStudioScreen() {
       uploadedRef = ref(storage, path);
       const blob = await (await fetch(video.uri)).blob();
       if (blob.size > MAX_VIDEO_BYTES) throw new Error('Choose a video smaller than 100 MB.');
+      const metadata = await readVideoMetadata(video.uri);
       const task = uploadBytesResumable(uploadedRef, blob, { contentType: mimeType });
       const downloadUrl = await new Promise<string>((resolve, reject) => {
         task.on('state_changed', (snapshot) => setProgress(Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100)), reject, async () => {
           try { resolve(await getDownloadURL(task.snapshot.ref)); } catch (error) { reject(error); }
         });
       });
-      await publishVideoPost({ title: title.trim(), caption: caption.trim(), videoUrl: downloadUrl, storagePath: path, creatorId: user.uid, creatorName: profile.name });
+      await publishVideoPost({ title: title.trim(), caption: caption.trim(), videoUrl: downloadUrl, storagePath: path, creatorId: user.uid, creatorName: profile.name, ...metadata });
       setTitle(''); setCaption(''); setVideo(null); setProgress(0);
       await loadPosts();
       Alert.alert('Video published', 'Students can now watch it in the Videos tab.');
@@ -70,12 +73,12 @@ export default function AdminVideoStudioScreen() {
       <Pressable onPress={() => void chooseVideo()} disabled={uploading} style={styles.pickButton}><Ionicons name="cloud-upload-outline" size={20} color={colors.primary} /><Text style={styles.pickText}>{video?.name ?? 'Choose a video (up to 100 MB)'}</Text></Pressable>
       {uploading ? <View style={styles.progressWrap}><View style={[styles.progressBar, { width: `${progress}%` }]} /><Text style={styles.progressText}>{progress < 100 ? `Uploading ${progress}%` : 'Publishing video…'}</Text></View> : null}
       <Pressable onPress={() => void publish()} disabled={uploading || !video || !title.trim()} style={[styles.publishButton, (uploading || !video || !title.trim()) && styles.disabled]}>
-        {uploading ? <ActivityIndicator color={colors.white} /> : <Text style={styles.publishText}>Publish to student feed</Text>}
+        {uploading ? <ButterflyLoader color={colors.white} /> : <Text style={styles.publishText}>Publish to student feed</Text>}
       </Pressable>
       <Text style={styles.note}>MP4, MOV, or WebM · Maximum 100 MB</Text>
     </View>
     <Text style={styles.sectionTitle}>Published videos</Text>
-    {loading ? <ActivityIndicator color={colors.primary} /> : posts.length === 0 ? <Text style={styles.empty}>No videos published yet.</Text> : posts.map((post) => <Pressable key={post.id} onPress={() => router.push('/(student)/(tabs)/videos')} style={styles.postRow}><View style={styles.postIcon}><Ionicons name="play" size={18} color={colors.primary} /></View><View style={{ flex: 1 }}><Text style={styles.postTitle} numberOfLines={1}>{post.title}</Text><Text style={styles.postCaption} numberOfLines={1}>{post.caption || 'No caption'}</Text></View><Text style={styles.likes}>{post.likeCount} ♥</Text></Pressable>)}
+    {loading ? <ButterflyLoader color={colors.primary} /> : posts.length === 0 ? <Text style={styles.empty}>No videos published yet.</Text> : posts.map((post) => <Pressable key={post.id} onPress={() => router.push('/(student)/(tabs)/videos')} style={styles.postRow}><View style={styles.postIcon}><Ionicons name="play" size={18} color={colors.primary} /></View><View style={{ flex: 1 }}><Text style={styles.postTitle} numberOfLines={1}>{post.title}</Text><Text style={styles.postCaption} numberOfLines={1}>{post.caption || 'No caption'}</Text></View><Text style={styles.likes}>{post.likeCount} ♥</Text></Pressable>)}
   </ScrollView>;
 }
 

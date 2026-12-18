@@ -31,6 +31,20 @@ export function useSessionActivity(): void {
 
   useEffect(() => {
     if (!user) return;
+    let cancelled = false;
+
+    const refreshSession = async () => {
+      try {
+        await refreshDeviceSession({ currentRoute: pathname, currentFeature });
+      } catch (error) {
+        // A network interruption does not mean another device took the lease.
+        // A confirmed replacement must also be handled by periodic heartbeats.
+        if (!cancelled && useAuthStore.getState().user?.uid === user.uid &&
+          (error as { code?: string })?.code === 'functions/failed-precondition') {
+          await signOut();
+        }
+      }
+    };
 
     const handleAppStateChange = async (nextState: AppStateStatus) => {
       if (nextState !== 'active') {
@@ -43,21 +57,16 @@ export function useSessionActivity(): void {
         return;
       }
 
-      try {
-        await refreshDeviceSession({ currentRoute: pathname, currentFeature });
-      } catch {
-        await signOut();
-        return;
-      }
+      await refreshSession();
 
       await recordActivity();
     };
 
-    void refreshDeviceSession({ currentRoute: pathname, currentFeature }).catch(() => undefined);
+    void refreshSession();
     void recordActivity();
     const heartbeat = setInterval(() => {
       if (AppState.currentState === 'active') {
-        void refreshDeviceSession({ currentRoute: pathname, currentFeature }).catch(() => undefined);
+        void refreshSession();
         void recordActivity();
       }
     }, 45_000);
@@ -66,6 +75,7 @@ export function useSessionActivity(): void {
     });
 
     return () => {
+      cancelled = true;
       subscription.remove();
       clearInterval(heartbeat);
     };

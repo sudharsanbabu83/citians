@@ -1,10 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { useCallback } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 
 import { CampusStories } from '@/src/components/CampusStories';
+import { CampusPulse } from '@/src/components/CampusPulse';
+import { FocusStreak } from '@/src/components/FocusStreak';
 import { EventListItem } from '@/src/components/EventListItem';
+import { LogicLabPreview } from '@/src/components/LogicLabPreview';
 import { OpeningSpotlightModal } from '@/src/components/OpeningSpotlightModal';
 import { useEmulators, resolvedEmulatorHost, getEmulatorHost } from '@/src/config/firebase';
 import { useBottomContentPadding } from '@/src/hooks/useBottomContentPadding';
@@ -43,6 +47,9 @@ export default function StudentHomeScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={eventsRefetching} onRefresh={handleRefresh} />}
       >
+        <CampusPulse />
+        <FocusStreak />
+        <LogicLabPreview />
         <CampusStories events={events} />
 
         <View style={styles.sectionHeading}>
@@ -57,7 +64,7 @@ export default function StudentHomeScreen() {
         </View>
 
         {eventsLoading ? (
-          <View style={styles.centered}><ActivityIndicator color={colors.primary} size="large" /></View>
+          <View style={styles.centered}><ButterflyLoader color={colors.primary} size="large" /></View>
         ) : eventsError ? (
           <View style={styles.emptyCard}>
             <Text style={styles.emptyTitle}>Could not load the campus feed.</Text>
@@ -95,7 +102,7 @@ export default function StudentHomeScreen() {
 
         {__DEV__ ? (
           <View style={styles.devStatus}>
-            {isCheckingHealth ? <View style={styles.devRow}><ActivityIndicator size="small" color={colors.textMuted} /><Text style={styles.devText}>Connecting to backend...</Text></View> : null}
+            {isCheckingHealth ? <View style={styles.devRow}><ButterflyLoader size="small" color={colors.textMuted} /><Text style={styles.devText}>Connecting to backend...</Text></View> : null}
             {connectionOk ? <View style={styles.devRow}><View style={[styles.statusDot, { backgroundColor: colors.success }]} /><Text style={styles.devText}>Backend connected ({healthCheck.environment}){useEmulators ? ` · ${emulatorHost}` : ''}</Text></View> : null}
             {connectionFailed ? <View style={styles.devRow}><View style={[styles.statusDot, { backgroundColor: colors.error }]} /><Text style={styles.devText}>Backend offline — start emulators (npm run emulators){useEmulators && emulatorHost ? ` · trying ${emulatorHost}` : ''}</Text></View> : null}
           </View>

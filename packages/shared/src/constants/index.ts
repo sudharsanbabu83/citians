@@ -111,11 +111,13 @@ export const COLLECTIONS = {
   SAVED_VIDEOS: 'savedVideos',
 } as const;
 
-/** Max time another device can stay "logged in" without activity before a new login is allowed. */
-export const USER_SESSION_MAX_INACTIVE_MS = 30 * 24 * 60 * 60 * 1000;
+/** Device lease, renewed by the foreground heartbeat every 45 seconds.
+ * Separate from the 30-day saved login: abandoned devices must not lock out users.
+ */
+export const USER_SESSION_MAX_INACTIVE_MS = 5 * 60 * 1000;
 
 export const ACTIVE_USER_SESSION_MESSAGE =
-  'This account is already logged in on another device. Please log out from that device first.';
+  'Another app session was active recently. Sign out there, or close it and try again in 5 minutes.';
 
 
 export const AUDIT_ACTIONS = {

@@ -26,6 +26,10 @@ export type VideoPost = {
   storagePath: string;
   creatorId: string;
   creatorName: string;
+  width?: number;
+  height?: number;
+  aspectRatio?: number;
+  duration?: number;
   likeCount: number;
   isPublished: boolean;
   createdAt?: unknown;
@@ -82,6 +86,10 @@ export async function publishVideoPost(input: {
   storagePath: string;
   creatorId: string;
   creatorName: string;
+  width?: number;
+  height?: number;
+  aspectRatio?: number;
+  duration?: number;
 }): Promise<string> {
   const result = await addDoc(collection(db, COLLECTIONS.VIDEO_POSTS), {
     ...input,

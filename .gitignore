@@ -52,6 +52,7 @@ Thumbs.db
 npm-debug.log*
 
 # Local test and preview artifacts
+.expo/
 tmp/
 output/
 .playwright-cli/

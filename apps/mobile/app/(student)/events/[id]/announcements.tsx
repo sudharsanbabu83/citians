@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 import type { EventAnnouncementAudience, EventAnnouncementPriority } from '@campusflow/shared';
 
 import { useEvent } from '@/src/hooks/useEvents';
@@ -51,7 +52,7 @@ export default function EventAnnouncementsScreen() {
     }
   };
 
-  if (eventLoading) return <View style={styles.center}><ActivityIndicator color="#6750A4" size="large" /></View>;
+  if (eventLoading) return <View style={styles.center}><ButterflyLoader color="#6750A4" size="large" /></View>;
   if (!event) return <View style={styles.center}><Text style={styles.error}>Event not found.</Text></View>;
 
   return <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}><ScrollView style={styles.screen} contentContainerStyle={[styles.content, { paddingBottom: bottomPadding }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
@@ -70,11 +71,11 @@ export default function EventAnnouncementsScreen() {
       <Text style={styles.fieldLabel}>SEND TO</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.choices}>{AUDIENCES.map((item) => <Pressable key={item.value} onPress={() => setAudience(item.value)} style={[styles.audienceChoice, audience === item.value && styles.audienceActive]}><Text style={[styles.audienceText, audience === item.value && styles.audienceTextActive]}>{item.label}</Text></Pressable>)}</ScrollView>
       <Pressable onPress={() => setIsPinned((current) => !current)} style={styles.pinRow}><Ionicons name={isPinned ? 'checkbox' : 'square-outline'} size={21} color="#6750A4" /><View><Text style={styles.pinTitle}>Pin this update</Text><Text style={styles.pinCaption}>Keep it above newer announcements</Text></View></Pressable>
-      <Pressable accessibilityRole="button" onPress={send} disabled={publish.isPending || message.trim().length < 3} style={[styles.sendButton, (publish.isPending || message.trim().length < 3) && styles.disabled]}>{publish.isPending ? <ActivityIndicator color="#FFF" /> : <><Ionicons name="send" size={17} color="#FFF" /><Text style={styles.sendText}>Broadcast now</Text></>}</Pressable>
+      <Pressable accessibilityRole="button" onPress={send} disabled={publish.isPending || message.trim().length < 3} style={[styles.sendButton, (publish.isPending || message.trim().length < 3) && styles.disabled]}>{publish.isPending ? <ButterflyLoader color="#FFF" /> : <><Ionicons name="send" size={17} color="#FFF" /><Text style={styles.sendText}>Broadcast now</Text></>}</Pressable>
     </View> : null}
 
     <View style={styles.feedHeader}><Text style={styles.feedTitle}>Broadcast timeline</Text><Text style={styles.feedCount}>{items.length} update{items.length === 1 ? '' : 's'}</Text></View>
-    {isLoading ? <ActivityIndicator color="#6750A4" style={{ marginTop: 32 }} /> : error ? <View style={styles.empty}><Ionicons name="cloud-offline-outline" size={26} color="#D13D50" /><Text style={styles.error}>Could not load this event channel.</Text></View> : items.length === 0 ? <View style={styles.empty}><Ionicons name="radio-outline" size={28} color="#938C9E" /><Text style={styles.emptyTitle}>The channel is quiet</Text><Text style={styles.emptyText}>{isHost ? 'Your first broadcast will appear here instantly.' : 'Your host has not posted an announcement yet.'}</Text></View> : <>
+    {isLoading ? <ButterflyLoader color="#6750A4" style={{ marginTop: 32 }} /> : error ? <View style={styles.empty}><Ionicons name="cloud-offline-outline" size={26} color="#D13D50" /><Text style={styles.error}>Could not load this event channel.</Text></View> : items.length === 0 ? <View style={styles.empty}><Ionicons name="radio-outline" size={28} color="#938C9E" /><Text style={styles.emptyTitle}>The channel is quiet</Text><Text style={styles.emptyText}>{isHost ? 'Your first broadcast will appear here instantly.' : 'Your host has not posted an announcement yet.'}</Text></View> : <>
       {pinned.map((item) => <AnnouncementCard key={item.id} item={item} isHost={isHost} busy={acknowledge.isPending} onAcknowledge={() => acknowledge.mutate(item.id)} />)}
       {regular.map((item) => <AnnouncementCard key={item.id} item={item} isHost={isHost} busy={acknowledge.isPending} onAcknowledge={() => acknowledge.mutate(item.id)} />)}
     </>}

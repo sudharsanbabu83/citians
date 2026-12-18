@@ -4,6 +4,10 @@ apps/mobile/ios/
 
 # Gradle caches from local prebuild attempts
 **/.gradle/
+**/.cxx/
+**/.kotlin/
+**/build/
+.expo/
 
 # Keep local configuration and Firebase service files out of the EAS archive.
 # EAS file secrets are made available by the builder through GOOGLE_SERVICES_JSON

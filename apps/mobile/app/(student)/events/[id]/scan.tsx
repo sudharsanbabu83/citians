@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 import type { EventCheckInResult } from '@campusflow/shared';
 
 import { checkInEventAttendee } from '@/src/lib/eventsApi';
@@ -29,9 +30,9 @@ export default function EventCheckInScreen() {
     catch { setResult({ status: 'INVALID' }); } finally { setChecking(false); }
   }, [checking, locked]);
   const reset = () => { setLocked(false); setResult(null); };
-  if (!permission) return <View style={styles.center}><ActivityIndicator color={colors.primary} /></View>;
+  if (!permission) return <View style={styles.center}><ButterflyLoader color={colors.primary} /></View>;
   if (!permission.granted) return <View style={styles.center}><Ionicons name="camera-outline" size={48} color={colors.textMuted} /><Text style={styles.title}>Camera access needed</Text><Text style={styles.caption}>Allow camera access to check attendees in.</Text><Pressable style={styles.primaryButton} onPress={requestPermission}><Text style={styles.primaryText}>Grant permission</Text></Pressable></View>;
-  if (!result) return <View style={styles.container}><CameraView style={styles.camera} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={({ data }) => scan(data)} /><View style={styles.overlay}><Text style={styles.overlayText}>Align the attendee QR ticket in the frame</Text>{checking ? <ActivityIndicator color={colors.white} /> : null}</View></View>;
+  if (!result) return <View style={styles.container}><CameraView style={styles.camera} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={({ data }) => scan(data)} /><View style={styles.overlay}><Text style={styles.overlayText}>Align the attendee QR ticket in the frame</Text>{checking ? <ButterflyLoader color={colors.white} /> : null}</View></View>;
   const valid = result.status === 'VALID'; const duplicate = result.status === 'ALREADY_CHECKED_IN';
   return <ScrollView contentContainerStyle={[styles.resultContent, { paddingBottom: bottomPadding }]}><View style={[styles.resultCard, valid ? styles.validCard : styles.invalidCard]}><Ionicons name={valid ? 'checkmark-circle' : duplicate ? 'alert-circle' : 'close-circle'} size={56} color={valid ? colors.success : colors.error} /><Text style={styles.title}>{valid ? 'Attendance confirmed' : duplicate ? 'Already checked in' : 'Invalid ticket'}</Text>{result.studentName ? <Text style={styles.caption}>{result.studentName} · {result.registerNumber}</Text> : null}{result.eventTitle ? <Text style={styles.caption}>{result.eventTitle}</Text> : null}</View><Pressable style={styles.primaryButton} onPress={reset}><Text style={styles.primaryText}>Scan another</Text></Pressable></ScrollView>;
 }

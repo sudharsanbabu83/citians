@@ -3,7 +3,6 @@ import { router, type Href } from 'expo-router';
 import type React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import {
-  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
@@ -14,6 +13,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 
 import { useThemedStyles } from '@/src/hooks/useThemedStyles';
 import { useTheme } from '@/src/hooks/useTheme';
@@ -321,7 +321,7 @@ export default function CreateCompetitionScreen() {
           disabled={create.isPending}
         >
           {create.isPending ? (
-            <ActivityIndicator color={colors.primary} />
+            <ButterflyLoader color={colors.primary} />
           ) : (
             <Text style={styles.secondaryButtonText}>Save draft</Text>
           )}
@@ -332,7 +332,7 @@ export default function CreateCompetitionScreen() {
           disabled={create.isPending}
         >
           {create.isPending ? (
-            <ActivityIndicator color={colors.white} />
+            <ButterflyLoader color={colors.white} />
           ) : (
             <Text style={styles.primaryButtonText}>Publish for students</Text>
           )}

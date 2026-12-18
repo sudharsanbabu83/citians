@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { useMemo } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 
 import { SearchBar } from '@/src/components/SearchBar';
 import { useStudentSearch } from '@/src/hooks/useStudentSearch';
@@ -38,7 +39,7 @@ export default function StudentSearchScreen() {
       <SearchBar value={inputQuery} onChangeText={setQuery} placeholder="Search events and competitions" />
 
       {isDebouncing || (isSearching && isLoading) ? (
-        <View style={styles.message}><ActivityIndicator color={colors.primary} /><Text style={styles.messageText}>Searching campus...</Text></View>
+        <View style={styles.message}><ButterflyLoader color={colors.primary} /><Text style={styles.messageText}>Searching campus...</Text></View>
       ) : !isSearching ? (
         <View style={styles.message}>
           <View style={styles.searchIcon}><Ionicons name="search" size={24} color={colors.primary} /></View>

@@ -1,4 +1,5 @@
 import { Redirect, Stack, usePathname } from 'expo-router';
+import { FocusMini } from '@/src/features/focus/FocusMini';
 
 import { SETUP_PROFILE_ROUTE } from '@/src/lib/auth';
 import { useStackLogoHeaderOptions } from '@/src/hooks/useLogoHeaderOptions';
@@ -67,12 +68,14 @@ export default function StudentLayout() {
       <Stack.Screen name="competitions/[id]" options={competitionDetailHeader} />
       <Stack.Screen name="focus-blocker" options={focusBlockerHeader} />
       <Stack.Screen name="leetcode" options={leetcodeHeader} />
+      <Stack.Screen name="logic-lab" options={{ headerShown: false }} />
       <Stack.Screen name="network" options={networkHeader} />
       <Stack.Screen name="network/[id]" options={networkHeader} />
       <Stack.Screen name="network-feed" options={networkFeedHeader} />
       <Stack.Screen name="saved-videos" options={savedVideosHeader} />
       <Stack.Screen name="video-upload" options={videoUploadHeader} />
       </Stack>
+      <FocusMini />
     </View>
   );
 }

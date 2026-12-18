@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -12,6 +11,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useThemedStyles } from '@/src/hooks/useThemedStyles';
@@ -92,7 +92,7 @@ export function EventRegistrationSheet(props: Props) {
             <Text style={styles.privacy}><Ionicons name="lock-closed" size={12} /> Your details are visible only to the event host and admins.</Text>
             {error ? <Text style={styles.error}>{error}</Text> : null}
             <Pressable style={[styles.submit, props.isSubmitting && styles.disabled]} onPress={submit} disabled={props.isSubmitting} accessibilityRole="button">
-              {props.isSubmitting ? <ActivityIndicator color={colors.white} /> : <>
+              {props.isSubmitting ? <ButterflyLoader color={colors.white} /> : <>
                 <Text style={styles.submitText}>{props.isWaitlist ? 'Join waitlist' : 'Confirm registration'}</Text>
                 <Ionicons name="arrow-forward" size={18} color={colors.white} />
               </>}

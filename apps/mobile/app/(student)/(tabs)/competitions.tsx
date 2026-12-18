@@ -2,7 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import {
-  ActivityIndicator,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -10,6 +9,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 
 import { useThemedStyles } from '@/src/hooks/useThemedStyles';
 import { useTheme } from '@/src/hooks/useTheme';
@@ -93,7 +93,7 @@ export default function StudentCompetitionsScreen() {
 
       {isLoading ? (
         <View style={styles.centered}>
-          <ActivityIndicator color={COMPETITION_BLUE} size="large" />
+          <ButterflyLoader color={COMPETITION_BLUE} size="large" />
         </View>
       ) : isError ? (
         <View style={[styles.card, styles.cardShadow, styles.centered]}>

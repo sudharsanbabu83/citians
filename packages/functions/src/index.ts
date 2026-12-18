@@ -1,4 +1,5 @@
 export { healthCheck } from './health';
+export { focusRoom, expireFocusRooms } from './focus';
 
 export { registerDeviceToken, markNotificationRead } from './notifications';
 

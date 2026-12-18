@@ -1,13 +1,3 @@
-import { NativeModules, Platform } from 'react-native';
-
-type FocusBlockerNative = {
-  openAccessibilitySettings: () => void;
-  isAccessibilityEnabled: () => Promise<boolean>;
-  setBlock: (packages: string[], endsAt: number) => void;
-  clearBlock: () => void;
-};
-
-export const focusBlockerNative: FocusBlockerNative | null = Platform.OS === 'android'
-  ? NativeModules.FocusBlocker ?? null
-  : null;
-
+// Compatibility export for old imports. The single supported implementation is
+// src/features/focus/native.ts; the former FocusBlocker native module is retired.
+export { blockerNative as focusBlockerNative } from '@/src/features/focus/native';

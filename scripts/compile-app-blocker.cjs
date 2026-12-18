@@ -1,0 +1,15 @@
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const cp = require('node:child_process');
+const cache = path.join(os.homedir(), '.gradle/caches');
+const files = cp.execFileSync('rg', ['--files', cache, '-g', '*.jar'], {encoding:'utf8',maxBuffer:16*1024*1024}).trim().split(/\r?\n/);
+const pick = term => {const f=files.find(f=>f.includes(term));if(!f)throw Error(term);return f};
+const jars=['kotlin-compiler-embeddable-2.1.20.jar','kotlin-stdlib-2.1.20.jar','kotlin-script-runtime-2.1.20.jar','kotlin-reflect-','kotlinx-coroutines-core-jvm-','annotations-13.0.jar'].map(pick);
+jars.push(pick('trove4j-'));
+const dependencies = files.filter(f=>/react-android-0.81.5-debug[\\/]jars[\\/]classes.jar$/.test(f)).slice(0,1);
+if(!dependencies.length)throw Error('No React Android classes');
+dependencies.push(path.join(os.homedir(),'AppData/Local/Android/Sdk/platforms/android-36/android.jar'));
+const dest=fs.mkdtempSync(path.join(os.tmpdir(),'citians-blocker-compile-'));
+cp.execFileSync('java',['-cp',jars.join(path.delimiter),'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler','-no-stdlib','-no-reflect','-classpath',[...dependencies,...jars].join(path.delimiter),'-d',path.join(dest,'blocker.jar'),'apps/mobile/plugins/focus/BlockRules.kt','apps/mobile/plugins/focus/FocusPackage.kt'],{stdio:'inherit'});
+console.log('Native Android module compiled against Android 36 and React Native 0.81.5.');

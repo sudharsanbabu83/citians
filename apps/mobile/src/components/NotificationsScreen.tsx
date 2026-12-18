@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   RefreshControl,
@@ -9,6 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 
 import { useThemedStyles } from '@/src/hooks/useThemedStyles';
 import { useTheme } from '@/src/hooks/useTheme';
@@ -73,7 +73,7 @@ export function NotificationsScreen() {
   if (isLoading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ButterflyLoader size="large" color={colors.primary} />
       </View>
     );
   }

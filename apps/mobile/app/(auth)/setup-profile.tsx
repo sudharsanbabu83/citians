@@ -4,7 +4,6 @@ import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -14,6 +13,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 
 import { useThemedStyles } from '@/src/hooks/useThemedStyles';
 import { useTheme } from '@/src/hooks/useTheme';
@@ -143,7 +143,7 @@ export default function SetupProfileScreen() {
             disabled={isProfileLoading}
           >
             {isProfileLoading ? (
-              <ActivityIndicator color={colors.white} />
+              <ButterflyLoader color={colors.white} />
             ) : (
               <Text style={styles.buttonText}>Continue</Text>
             )}

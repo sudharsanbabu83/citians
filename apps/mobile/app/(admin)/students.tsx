@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 import type { User } from '@campusflow/shared';
 import { COLLECTIONS } from '@campusflow/shared';
 import { db, deleteStudentAccountCallable, setUserAccountStatusCallable } from '@/src/config/firebase';
@@ -27,7 +28,7 @@ export default function AdminStudentsScreen() {
   ]);
   return <ScrollView style={styles.container} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(); }} />} contentContainerStyle={styles.content}>
     <Text style={styles.title}>Student accounts</Text><Text style={styles.caption}>Deactivate access temporarily or permanently remove a student account.</Text>
-    {loading ? <ActivityIndicator color={colors.primary} /> : error ? <Text style={styles.error}>{error}</Text> : rows.length === 0 ? <Text style={styles.caption}>No student accounts found.</Text> : rows.map((student) => <View key={student.id} style={styles.card}>
+    {loading ? <ButterflyLoader color={colors.primary} /> : error ? <Text style={styles.error}>{error}</Text> : rows.length === 0 ? <Text style={styles.caption}>No student accounts found.</Text> : rows.map((student) => <View key={student.id} style={styles.card}>
       <View style={styles.row}><View style={{ flex: 1 }}><Text style={styles.name}>{student.name}</Text><Text style={styles.email}>{student.email}</Text><Text style={[styles.status, student.isActive ? styles.active : styles.inactive]}>{student.isActive ? 'Active' : 'Inactive'}</Text></View></View>
       <View style={styles.actions}><Pressable onPress={() => confirmStatus(student)} style={styles.action}><Ionicons name={student.isActive ? 'pause-circle-outline' : 'play-circle-outline'} size={18} color={colors.primary} /><Text style={styles.actionText}>{student.isActive ? 'Deactivate' : 'Reactivate'}</Text></Pressable><Pressable onPress={() => confirmDelete(student)} style={styles.action}><Ionicons name="trash-outline" size={18} color={colors.error} /><Text style={[styles.actionText, { color: colors.error }]}>Remove</Text></Pressable></View>
     </View>)}

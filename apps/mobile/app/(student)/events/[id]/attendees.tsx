@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
-import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 
 import { useEvent, useEventMutations, useEventRegistrations } from '@/src/hooks/useEvents';
 import { isApprovedEventRegistration } from '@/src/lib/events';
@@ -77,7 +78,7 @@ export default function EventAttendeesScreen() {
           </Pressable>
         ) : null}
       </View>
-      {isLoading ? <ActivityIndicator color={colors.primary} style={styles.loader} /> : null}
+      {isLoading ? <ButterflyLoader color={colors.primary} style={styles.loader} /> : null}
       {isError ? <Text style={styles.errorText}>Could not load registrations.</Text> : null}
       {!isLoading && !isError && registrations.length === 0 ? <View style={styles.empty}><Text style={styles.caption}>No students have registered yet.</Text></View> : null}
       {registrations.map((registration) => (

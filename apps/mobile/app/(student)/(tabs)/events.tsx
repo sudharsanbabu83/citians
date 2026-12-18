@@ -2,7 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import {
-  ActivityIndicator,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -10,6 +9,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 
 import { useThemedStyles } from '@/src/hooks/useThemedStyles';
 import { useTheme } from '@/src/hooks/useTheme';
@@ -115,7 +115,7 @@ export default function EventsBrowseScreen() {
       <View style={[styles.card, styles.cardShadow]}>
         {isLoading ? (
           <View style={styles.centered}>
-            <ActivityIndicator color={colors.primary} />
+            <ButterflyLoader color={colors.primary} />
           </View>
         ) : isError ? (
           <View style={styles.centered}>

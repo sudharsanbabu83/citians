@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 import { useTheme } from '@/src/hooks/useTheme';
 import { useThemedStyles } from '@/src/hooks/useThemedStyles';
 import type { AppTheme } from '@/src/lib/themeStore';
@@ -46,7 +47,7 @@ export default function AdminAccessScreen() {
         <TextInput style={styles.input} value={email} onChangeText={setEmail} placeholder="Admin email" autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
         <TextInput style={styles.input} value={password} onChangeText={setPassword} placeholder="Password" secureTextEntry autoComplete="password" />
         <Pressable style={styles.button} onPress={submit} disabled={busy || !email || !password}>
-          {busy ? <ActivityIndicator color={colors.white} /> : <Text style={styles.buttonText}>Sign in</Text>}
+          {busy ? <ButterflyLoader color={colors.white} /> : <Text style={styles.buttonText}>Sign in</Text>}
         </Pressable>
       </View>
     </View>

@@ -18,7 +18,7 @@
     "dev:mobile:prod": "npm run start:prod -w @campusflow/mobile",
     "dev:mobile:web": "npm run web -w @campusflow/mobile",
     "emulators:kill-ports": "powershell -ExecutionPolicy Bypass -File ./scripts/kill-emulator-ports.ps1",
-    "emulators": "npm run emulators:kill-ports && firebase emulators:start",
+    "emulators": "npm run emulators:kill-ports && node scripts/start-emulators.mjs",
     "emulators:fresh": "firebase emulators:start",
     "emulators:exec": "firebase emulators:exec",
     "lint": "npm run lint --workspaces --if-present",
@@ -37,6 +37,7 @@
     "android": "npm run run:android -w @campusflow/mobile",
     "ios": "npm run run:ios -w @campusflow/mobile",
     "build:mobile:preview": "npm --prefix apps/mobile run build:preview",
+    "build:mobile:focus": "npm --prefix apps/mobile run build:focus",
     "build:mobile:production": "npm --prefix apps/mobile run build:production",
     "build:mobile:preview:ios": "npm --prefix apps/mobile run build:preview:ios",
     "eas-build-post-install": "npm run build:shared"

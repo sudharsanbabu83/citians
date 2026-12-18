@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { Alert, Pressable, StyleSheet, Text } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, Text } from 'react-native';
 
 import { useThemedStyles } from '@/src/hooks/useThemedStyles';
 import { useTheme } from '@/src/hooks/useTheme';
@@ -15,17 +15,26 @@ export function LogoutButton() {
   const signOut = useAuthStore((s) => s.signOut);
   const queryClient = useQueryClient();
 
+  const performLogout = async () => {
+    await signOut();
+    queryClient.clear();
+    router.replace('/login');
+  };
+
   const handleLogout = () => {
+    if (Platform.OS === 'web') {
+      if (window.confirm('Are you sure you want to sign out?')) {
+        void performLogout();
+      }
+      return;
+    }
+
     Alert.alert('Sign out', 'Are you sure you want to sign out?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Sign out',
         style: 'destructive',
-        onPress: async () => {
-          await signOut();
-          queryClient.clear();
-          router.replace('/login');
-        },
+        onPress: () => { void performLogout(); },
       },
     ]);
   };

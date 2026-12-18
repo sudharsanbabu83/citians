@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import {
-  ActivityIndicator,
   Alert,
   Image,
   Pressable,
@@ -10,6 +9,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 import { useState } from 'react';
 
 import { useThemedStyles } from '@/src/hooks/useThemedStyles';
@@ -130,7 +130,7 @@ export default function EventDetailScreen() {
   if (isLoading) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator color={colors.primary} size="large" />
+        <ButterflyLoader color={colors.primary} size="large" />
       </View>
     );
   }
@@ -243,7 +243,7 @@ export default function EventDetailScreen() {
           disabled={unregister.isPending}
         >
           {unregister.isPending ? (
-            <ActivityIndicator color={colors.white} />
+            <ButterflyLoader color={colors.white} />
           ) : (
             <Text style={styles.primaryButtonText}>{isWaitlisted ? 'Leave waitlist' : 'Cancel registration'}</Text>
           )}
@@ -255,7 +255,7 @@ export default function EventDetailScreen() {
           disabled={register.isPending}
         >
           {register.isPending ? (
-            <ActivityIndicator color={colors.white} />
+            <ButterflyLoader color={colors.white} />
           ) : (
             <Text style={styles.primaryButtonText}>{eventIsFull ? 'Join waitlist' : 'Reserve my seat'}</Text>
           )}

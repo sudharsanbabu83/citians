@@ -10,8 +10,6 @@ import { Controller, useForm } from 'react-hook-form';
 
 import {
 
-  ActivityIndicator,
-
   KeyboardAvoidingView,
 
   Platform,
@@ -29,6 +27,7 @@ import {
   View,
 
 } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 
 import { useThemedStyles } from '@/src/hooks/useThemedStyles';
 import { useTheme } from '@/src/hooks/useTheme';
@@ -330,7 +329,7 @@ export default function LoginScreen() {
 
             {isProfileLoading ? (
 
-              <ActivityIndicator color={colors.white} />
+              <ButterflyLoader color={colors.white} />
 
             ) : (
 

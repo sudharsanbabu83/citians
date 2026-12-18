@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useThemedStyles } from '@/src/hooks/useThemedStyles';
@@ -116,7 +117,7 @@ export function DoubtComposer({ visible, submitting, onClose, onSubmit }: {
           <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
             {step > 0 ? <Pressable onPress={() => setStep((value) => value - 1)} style={styles.backButton}><Text style={styles.backText}>Back</Text></Pressable> : <View />}
             <Pressable disabled={!canContinue || submitting} onPress={() => step < 2 ? setStep(step + 1) : void finish()} style={[styles.nextButton, (!canContinue || submitting) && styles.disabled]}>
-              {submitting ? <ActivityIndicator color={colors.white} /> : <><Text style={styles.nextText}>{step < 2 ? 'Continue' : 'Launch my doubt'}</Text><Ionicons name={step < 2 ? 'arrow-forward' : 'sparkles'} size={18} color={colors.white} /></>}
+              {submitting ? <ButterflyLoader color={colors.white} /> : <><Text style={styles.nextText}>{step < 2 ? 'Continue' : 'Launch my doubt'}</Text><Ionicons name={step < 2 ? 'arrow-forward' : 'sparkles'} size={18} color={colors.white} /></>}
             </Pressable>
           </View>
         </View>

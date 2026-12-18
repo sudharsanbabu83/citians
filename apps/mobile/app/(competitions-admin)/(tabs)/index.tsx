@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import {
-  ActivityIndicator,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -9,6 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 
 import { useThemedStyles } from '@/src/hooks/useThemedStyles';
 import { useTheme } from '@/src/hooks/useTheme';
@@ -91,7 +91,7 @@ export default function CompetitionsAdminDashboard() {
       <Text style={styles.sectionLabel}>{isAppAdmin ? 'All listings' : 'Your listings'}</Text>
       <View style={[styles.card, styles.cardShadow]}>
         {isLoading ? (
-          <ActivityIndicator color={colors.primary} style={styles.loader} />
+          <ButterflyLoader color={colors.primary} style={styles.loader} />
         ) : isError ? (
           <View style={styles.empty}>
             <Text style={styles.errorText}>Could not load competitions.</Text>

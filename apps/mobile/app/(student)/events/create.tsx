@@ -4,7 +4,6 @@ import * as DocumentPicker from 'expo-document-picker';
 import { router, type Href, useLocalSearchParams } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import {
-  ActivityIndicator,
   Alert,
   Image,
   KeyboardAvoidingView,
@@ -16,6 +15,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState } from 'react';
 
@@ -455,7 +455,7 @@ export default function CreateEventScreen() {
         disabled={create.isPending || isPublishing}
       >
         {create.isPending || isPublishing ? (
-          <ActivityIndicator color={colors.white} />
+          <ButterflyLoader color={colors.white} />
         ) : (
           <Text style={styles.submitText}>Publish event</Text>
         )}

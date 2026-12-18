@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 
 import { useBottomContentPadding } from '@/src/hooks/useBottomContentPadding';
 import { useDoubt, useDoubtBranches, useDoubtMutations } from '@/src/hooks/useDoubts';
@@ -30,7 +31,7 @@ export default function DoubtDetailScreen() {
   const [demoHelpful, setDemoHelpful] = useState<string[]>([]);
 
   const sortedBranches = useMemo(() => [...branches].sort((a, b) => b.helpfulByUserIds.length - a.helpfulByUserIds.length), [branches]);
-  if (isLoading) return <View style={styles.center}><ActivityIndicator size="large" color={colors.primary} /></View>;
+  if (isLoading) return <View style={styles.center}><ButterflyLoader size="large" color={colors.primary} /></View>;
   if (!doubt) return <View style={styles.center}><Text style={styles.emptyTitle}>This doubt has faded away.</Text><Pressable onPress={() => router.back()}><Text style={styles.link}>Return to exchange</Text></Pressable></View>;
   const category = getCategoryMeta(doubt.category);
   const isDemo = id.startsWith('demo-');
@@ -75,10 +76,10 @@ export default function DoubtDetailScreen() {
           {BRANCH_ANGLES.map((item) => { const meta = getAngleMeta(item); const active = item === angle; return <Pressable key={item} onPress={() => setAngle(item)} style={[styles.angle, active && { backgroundColor: meta.color, borderColor: meta.color }]}><Text style={styles.angleEmoji}>{meta.emoji}</Text><Text style={[styles.angleText, active && { color: '#FFFFFF' }]}>{meta.label}</Text></Pressable>; })}
         </ScrollView>
         <TextInput multiline value={body} onChangeText={setBody} maxLength={1000} placeholder="Explain it like you wish someone had explained it to you…" placeholderTextColor={colors.textMuted} style={styles.answerInput} />
-        <View style={styles.publishRow}><Text style={styles.publishHint}>{body.length}/1000 · You get an alias too</Text><Pressable disabled={addBranch.isPending} onPress={() => void submitBranch()} style={styles.publishButton}>{addBranch.isPending ? <ActivityIndicator color={colors.white} /> : <><Text style={styles.publishText}>Publish branch</Text><Ionicons name="paper-plane" size={16} color={colors.white} /></>}</Pressable></View>
+        <View style={styles.publishRow}><Text style={styles.publishHint}>{body.length}/1000 · You get an alias too</Text><Pressable disabled={addBranch.isPending} onPress={() => void submitBranch()} style={styles.publishButton}>{addBranch.isPending ? <ButterflyLoader color={colors.white} /> : <><Text style={styles.publishText}>Publish branch</Text><Ionicons name="paper-plane" size={16} color={colors.white} /></>}</Pressable></View>
       </View> : null}
 
-      {branchesLoading ? <ActivityIndicator style={{ marginTop: spacing.xl }} color={colors.primary} /> : sortedBranches.length === 0 ? <View style={styles.noBranches}><Text style={styles.noBranchesEmoji}>🌱</Text><Text style={styles.emptyTitle}>This tree needs its first branch</Text><Text style={styles.emptyText}>You do not need the perfect answer — just a useful angle.</Text></View> : sortedBranches.map((branch, index) => {
+      {branchesLoading ? <ButterflyLoader style={{ marginTop: spacing.xl }} color={colors.primary} /> : sortedBranches.length === 0 ? <View style={styles.noBranches}><Text style={styles.noBranchesEmoji}>🌱</Text><Text style={styles.emptyTitle}>This tree needs its first branch</Text><Text style={styles.emptyText}>You do not need the perfect answer — just a useful angle.</Text></View> : sortedBranches.map((branch, index) => {
         const branchMeta = getAngleMeta(branch.angle); const locallyHelpful = demoHelpful.includes(branch.id); const helpfulActive = locallyHelpful || Boolean(user && branch.helpfulByUserIds.includes(user.uid));
         return <View key={branch.id} style={styles.branchWrap}>
           <View style={[styles.branchLine, { backgroundColor: branchMeta.color }]} />

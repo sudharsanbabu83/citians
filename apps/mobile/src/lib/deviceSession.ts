@@ -8,7 +8,21 @@ function generateSessionId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}${Math.random().toString(36).slice(2, 10)}`;
 }
 
-export async function getDeviceSessionId(): Promise<string> {
+let pendingSessionId: Promise<string> | undefined;
+
+export function getDeviceSessionId(): Promise<string> {
+  // Auth restoration and the activity heartbeat may both ask on first launch.
+  // Share the read/create/write so they cannot register different device IDs.
+  if (!pendingSessionId) {
+    pendingSessionId = loadOrCreateSessionId().catch(error => {
+      pendingSessionId = undefined;
+      throw error;
+    });
+  }
+  return pendingSessionId;
+}
+
+async function loadOrCreateSessionId(): Promise<string> {
   const existing = await AsyncStorage.getItem(DEVICE_SESSION_ID_KEY);
   if (existing) return existing;
 

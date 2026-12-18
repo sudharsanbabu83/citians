@@ -25,6 +25,8 @@ import { useNavigationTheme } from '@/src/hooks/useNavigationTheme';
 import { useTheme } from '@/src/hooks/useTheme';
 import { usePushRegistration } from '@/src/hooks/usePushRegistration';
 import { useSessionActivity } from '@/src/hooks/useSessionActivity';
+import { useFocusStreakSync } from '@/src/hooks/useFocusStreakSync';
+import { FocusRuntime } from '@/src/features/focus/FocusRuntime';
 import { useAuthStore } from '@/src/lib/authStore';
 import { useThemeStore } from '@/src/lib/themeStore';
 import { useAppStore } from '@/src/lib/store';
@@ -106,6 +108,7 @@ export default function RootLayout() {
 
   usePushRegistration();
   useSessionActivity();
+  useFocusStreakSync();
 
   useEffect(() => {
     const unsubscribe = initializeTheme();
@@ -153,6 +156,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
+          <FocusRuntime />
           <RootNavigator />
         </QueryClientProvider>
       </SafeAreaProvider>

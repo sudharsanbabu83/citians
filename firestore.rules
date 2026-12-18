@@ -39,6 +39,12 @@ service cloud.firestore {
       return isActiveUser() && userRole() == 'STUDENT';
     }
 
+    match /focusRooms/{roomId} {
+      allow get: if isStudent() && request.auth.uid in resource.data.memberIds
+        && resource.data.expiresAt > request.time.toMillis();
+      // All room mutations run through the authenticated, rate-limited callable.
+    }
+
     // Doubt Exchange also supports student accounts created before `isActive`
     // became mandatory. Requiring both profile documents prevents auth-only
     // accounts from participating, while an explicit deactivation still wins.
@@ -231,6 +237,83 @@ service cloud.firestore {
     match /openingSpotlights/{spotlightId} {
       allow read: if isAdmin() || (isActiveUser() && resource.data.published == true);
       allow write: if isAdmin();
+    }
+
+    // Admin-authored Logic Lab content. Drafts remain private to admins.
+    match /learningStreaks/{uid}/days/{dayId} {
+      allow read: if isStudent() && request.auth.uid == uid;
+      allow create, update: if isStudent() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['day'])
+        && request.resource.data.day is int
+        && dayId == string(request.resource.data.day)
+        && request.resource.data.day >= 0
+        && request.resource.data.day <= int((request.time.toMillis() + 19800000) / 86400000);
+    }
+
+    match /campusPulse/{day} {
+      function tallyPath() {
+        return /databases/$(database)/documents/campusPulse/$(day);
+      }
+
+      function ballotPath() {
+        return /databases/$(database)/documents/campusPulse/$(day)/ballots/$(request.auth.uid);
+      }
+
+      function isToday() {
+        let localTime = request.time.toMillis() + 19800000;
+        return day.matches('[1-9][0-9]{4}') && localTime >= int(day) * 86400000
+          && localTime < (int(day) + 1) * 86400000;
+      }
+
+      function validIncrement(before, after, choice) {
+        return after.keys().hasOnly(['a', 'b', 'c'])
+          && after.a is int && after.b is int && after.c is int
+          && after.a == before.a + (choice == 'a' ? 1 : 0)
+          && after.b == before.b + (choice == 'b' ? 1 : 0)
+          && after.c == before.c + (choice == 'c' ? 1 : 0);
+      }
+
+      function newBallot() {
+        return isStudent() && isToday() && !exists(ballotPath())
+          && getAfter(ballotPath()).data.createdAt == request.time;
+      }
+
+      allow get: if isStudent() && exists(ballotPath());
+      allow create: if newBallot() && validIncrement(
+        {'a': 0, 'b': 0, 'c': 0}, request.resource.data, getAfter(ballotPath()).data.choice);
+      allow update: if newBallot() && validIncrement(
+        resource.data, request.resource.data, getAfter(ballotPath()).data.choice);
+
+      match /ballots/{uid} {
+        allow get: if isStudent() && request.auth.uid == uid;
+        allow create: if isStudent() && request.auth.uid == uid && isToday()
+          && request.resource.data.keys().hasOnly(['choice', 'createdAt'])
+          && request.resource.data.choice in ['a', 'b', 'c']
+          && request.resource.data.createdAt == request.time
+          && validIncrement(
+            exists(tallyPath()) ? get(tallyPath()).data : {'a': 0, 'b': 0, 'c': 0},
+            getAfter(tallyPath()).data, request.resource.data.choice);
+      }
+    }
+
+    match /logicChallenges/{challengeId} {
+      allow read: if isAdmin() || (isStudent() && resource.data.status == 'PUBLISHED');
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['kind', 'difficulty', 'title', 'prompt', 'insight', 'followUp', 'label', 'accent', 'options', 'codeLines', 'correctIndices', 'target', 'audience', 'audienceKeys', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.kind in ['PAIR', 'BUG', 'EDGE', 'PICK']
+        && request.resource.data.difficulty in ['WARM_UP', 'CORE', 'STRETCH']
+        && request.resource.data.status in ['DRAFT', 'PUBLISHED']
+        && request.resource.data.title is string && request.resource.data.title.size() <= 120
+        && request.resource.data.prompt is string && request.resource.data.prompt.size() <= 1000
+        && request.resource.data.insight is string && request.resource.data.insight.size() <= 2000
+        && request.resource.data.options is list && request.resource.data.options.size() <= 8
+        && request.resource.data.codeLines is list && request.resource.data.codeLines.size() <= 8
+        && request.resource.data.correctIndices is list && request.resource.data.correctIndices.size() <= 2
+        && request.resource.data.audience is map
+        && request.resource.data.audience.departments is list && request.resource.data.audience.departments.size() <= 20
+        && request.resource.data.audience.years is list && request.resource.data.audience.years.size() <= 4
+        && request.resource.data.audienceKeys is list && request.resource.data.audienceKeys.size() <= 80;
+      allow delete: if isAdmin();
     }
 
     // -------------------------------------------------------------------------

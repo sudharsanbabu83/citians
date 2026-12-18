@@ -10,7 +10,7 @@ export const shadows = buildShadows(lightColors, false);
 /** @deprecated Use `useTheme()` for theme-aware screens. */
 export const typography = buildTypography(lightColors);
 
-export { lightColors, darkColors, batmanColors } from '@/src/theme/palettes';
+export { lightColors } from '@/src/theme/palettes';
 export type { ThemeColors } from '@/src/theme/palettes';
 export { buildShadows, buildTypography } from '@/src/theme/builders';
 export { fontFamilies } from '@/src/theme/fonts';

@@ -38,6 +38,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     favicon: './assets/images/favicon.png',
   },
   plugins: [
+    './plugins/withCitiansFocus',
+    ['react-native-android-widget', { widgets: [{
+      name: 'CitiansStreak', label: 'Citians Streak',
+      description: 'Keep your daily consistency streak in sight.',
+      minWidth: '180dp', minHeight: '180dp', targetCellWidth: 2, targetCellHeight: 2,
+      updatePeriodMillis: 1800000,
+    }] }],
     'expo-router',
     [
       'expo-audio',

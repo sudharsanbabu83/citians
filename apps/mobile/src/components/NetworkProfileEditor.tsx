@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Modal, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useEffect, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,6 +24,8 @@ export function NetworkProfileEditor({ visible, user, profile, roleProfile, exis
   const [interests, setInterests] = useState('');
   const [github, setGithub] = useState('');
   const [linkedin, setLinkedin] = useState('');
+  const [visibility, setVisibility] = useState<'COLLEGE_ONLY' | 'PRIVATE'>('COLLEGE_ONLY');
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!visible) return;
@@ -33,11 +34,28 @@ export function NetworkProfileEditor({ visible, user, profile, roleProfile, exis
     setInterests(existing?.interests?.join(', ') ?? '');
     setGithub(existing?.githubUrl ?? '');
     setLinkedin(existing?.linkedinUrl ?? '');
+    setVisibility(existing?.visibility ?? 'COLLEGE_ONLY');
+    setError('');
   }, [existing, visible]);
 
   const save = () => {
     const student = roleProfile?.type === 'STUDENT' ? roleProfile.data : null;
-    if (!user || !profile || !student || saving) return;
+    if (saving) return;
+    if (!user) {
+      setError('Sign in with your student account to save a campus profile.');
+      return;
+    }
+    if (!profile || !student) {
+      setError('Your student account details are unavailable. Reconnect to Firebase and sign in again.');
+      return;
+    }
+    const parsedSkills = skills.split(',').map((value) => value.trim()).filter(Boolean).slice(0, 10);
+    const parsedInterests = interests.split(',').map((value) => value.trim()).filter(Boolean).slice(0, 10);
+    if (!bio.trim() && !parsedSkills.length && !parsedInterests.length) {
+      setError('Add a bio, a skill, or an interest so other students know what you want to build.');
+      return;
+    }
+    setError('');
     void onSave({
       userId: user.uid,
       displayName: profile.name,
@@ -48,11 +66,13 @@ export function NetworkProfileEditor({ visible, user, profile, roleProfile, exis
       year: student.year,
       section: student.section,
       bio: bio.trim(),
-      skills: skills.split(',').map((value) => value.trim()).filter(Boolean).slice(0, 10),
-      interests: interests.split(',').map((value) => value.trim()).filter(Boolean).slice(0, 10),
+      skills: parsedSkills,
+      interests: parsedInterests,
       githubUrl: github.trim(),
       linkedinUrl: linkedin.trim(),
-      visibility: 'COLLEGE_ONLY',
+      visibility,
+    }).catch((error: unknown) => {
+      setError(error instanceof Error ? error.message : 'Could not save your profile. Please try again.');
     });
   };
 
@@ -78,33 +98,40 @@ export function NetworkProfileEditor({ visible, user, profile, roleProfile, exis
           keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
         >
-          <Text style={[styles.hint, { color: colors.textMuted }]}>This profile is visible to active Citians. Your phone number, email, and register number stay private.</Text>
+          <Text style={[styles.hint, { color: colors.textMuted }]}>Add your skills and interests to help classmates find you for hackathons. Your phone number, email, and register number stay private.</Text>
+          {error ? <Text style={[styles.error, { color: colors.error }]}>{error}</Text> : null}
           <EditorInput label="Bio" value={bio} onChange={setBio} placeholder="What are you learning or building?" multiline />
           <EditorInput label="Skills" value={skills} onChange={setSkills} placeholder="React Native, Python, UI design" />
           <EditorInput label="Interests" value={interests} onChange={setInterests} placeholder="AI, hackathons, open source" />
           <EditorInput label="GitHub URL" value={github} onChange={setGithub} placeholder="https://github.com/..." />
           <EditorInput label="LinkedIn URL" value={linkedin} onChange={setLinkedin} placeholder="https://linkedin.com/in/..." />
+          <Text style={[styles.label, { color: colors.text }]}>Who can find you?</Text>
+          <View style={styles.visibilityRow}>
+            <Pressable accessibilityRole="button" onPress={() => setVisibility('COLLEGE_ONLY')} style={[styles.visibilityOption, { borderColor: visibility === 'COLLEGE_ONLY' ? colors.primary : colors.border }]}><Text style={{ color: colors.text }}>Campus students</Text></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => setVisibility('PRIVATE')} style={[styles.visibilityOption, { borderColor: visibility === 'PRIVATE' ? colors.primary : colors.border }]}><Text style={{ color: colors.text }}>Only me</Text></Pressable>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </Modal>
   );
+}
 
-  function EditorInput({ label, value, onChange, placeholder, multiline = false }: { label: string; value: string; onChange: (value: string) => void; placeholder: string; multiline?: boolean }) {
-    return (
-      <View style={styles.field}>
-        <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
-        <TextInput
-          value={value}
-          onChangeText={onChange}
-          placeholder={placeholder}
-          placeholderTextColor={colors.textMuted}
-          multiline={multiline}
-          textAlignVertical={multiline ? 'top' : 'center'}
-          style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }, multiline && styles.multiline]}
-        />
-      </View>
-    );
-  }
+function EditorInput({ label, value, onChange, placeholder, multiline = false }: { label: string; value: string; onChange: (value: string) => void; placeholder: string; multiline?: boolean }) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.field}>
+      <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
+      <TextInput
+        value={value}
+        onChangeText={onChange}
+        placeholder={placeholder}
+        placeholderTextColor={colors.textMuted}
+        multiline={multiline}
+        textAlignVertical={multiline ? 'top' : 'center'}
+        style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }, multiline && styles.multiline]}
+      />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -116,6 +143,9 @@ const styles = StyleSheet.create({
   saveText: { fontSize: 16, fontWeight: '900' },
   body: { padding: spacing.md },
   hint: { fontSize: 15, lineHeight: 21, marginBottom: spacing.lg },
+  error: { fontSize: 14, marginBottom: spacing.md },
+  visibilityRow: { flexDirection: 'row', gap: spacing.sm },
+  visibilityOption: { borderWidth: 2, borderRadius: borderRadius.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   field: { marginBottom: spacing.md },
   label: { fontSize: 16, fontWeight: '900', marginBottom: 6 },
   input: { minHeight: 52, borderWidth: 1, borderRadius: borderRadius.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, fontSize: 15 },

@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 import type { ConnectionRequestWithId, NetworkProfileWithId } from '@campusflow/shared';
 
 import { useBottomContentPadding } from '@/src/hooks/useBottomContentPadding';
@@ -53,26 +54,7 @@ export default function StudentNetworkScreen() {
     if (!user) { setLoading(false); return; }
     if (refresh) setRefreshing(true); else setLoading(true);
     try {
-      let own = await fetchOwnNetworkProfile(user.uid);
-      if (!own && roleProfile?.type === 'STUDENT' && profile?.username) {
-        await saveNetworkProfile({
-          userId: user.uid,
-          displayName: profile.name,
-          username: profile.username,
-          citianId: profile.citianId,
-          departmentId: roleProfile.data.departmentId,
-          departmentName: roleProfile.departmentName,
-          year: roleProfile.data.year,
-          section: roleProfile.data.section,
-          bio: '',
-          skills: [],
-          interests: [],
-          githubUrl: '',
-          linkedinUrl: '',
-          visibility: 'COLLEGE_ONLY',
-        });
-        own = await fetchOwnNetworkProfile(user.uid);
-      }
+      const own = await fetchOwnNetworkProfile(user.uid);
       setOwnNetworkProfile(own);
       const [people, state] = await Promise.all([fetchNetworkProfiles(), fetchNetworkState(user.uid)]);
       setProfiles(people.filter((item) => item.id !== user.uid));
@@ -81,13 +63,15 @@ export default function StudentNetworkScreen() {
       setBlockedIds(state.blockedIds);
     } catch { Alert.alert('Could not load student network', 'Please try again.'); }
     finally { setLoading(false); setRefreshing(false); }
-  }, [profile, roleProfile, user]);
+  }, [user]);
 
   useEffect(() => { void load(); }, [load]);
 
   const pendingReceived = requests.filter((item) => item.recipientId === user?.uid && item.status === 'PENDING');
   const pendingSent = requests.filter((item) => item.requesterId === user?.uid && item.status === 'PENDING');
   const sentRequests = requests.filter((item) => item.requesterId === user?.uid && item.status !== 'CANCELLED');
+  const needsProfile = !ownNetworkProfile || (!ownNetworkProfile.bio && !ownNetworkProfile.skills.length && !ownNetworkProfile.interests.length);
+  const connectionStateFor = (targetId: string): ConnectionState => user ? getConnectionState(user.uid, targetId, { requests, connections: connectedIds.map((id) => ({ id, userIds: [user.uid, id] } as never)), blockedIds }) : 'NONE';
   const visibleProfiles = useMemo(() => {
     const normalized = search.trim().toLowerCase();
     return profiles.filter((item) => !blockedIds.includes(item.id) && (!normalized || [item.displayName, item.username, item.citianId, item.departmentName, item.year, item.section, ...item.skills, ...item.interests].some((value) => value?.toLowerCase().includes(normalized))));
@@ -95,18 +79,21 @@ export default function StudentNetworkScreen() {
   const connectionProfiles = profiles.filter((item) => connectedIds.includes(item.id));
   const teamMatches = useMemo(() => {
     const query = teamSkill.trim().toLowerCase();
+    const ownTerms = new Set([...(ownNetworkProfile?.skills ?? []), ...(ownNetworkProfile?.interests ?? [])].map((value) => value.trim().toLowerCase()));
     return profiles
-      .filter((item) => !blockedIds.includes(item.id))
+      .filter((item) => !blockedIds.includes(item.id) && !connectedIds.includes(item.id) && (item.skills?.length || item.interests?.length || item.bio))
       .map((item) => {
-        const searchable = [...item.skills, ...item.interests].map((value) => value.toLowerCase());
-        const score = query ? searchable.filter((value) => value.includes(query)).length : item.skills.length + item.interests.length;
+        const searchable = [...(item.skills ?? []), ...(item.interests ?? [])].map((value) => value.trim().toLowerCase());
+        const score = query
+          ? searchable.filter((value) => value.includes(query)).length
+          : searchable.filter((value) => ownTerms.has(value)).length * 100 + (item.skills?.length ?? 0) + (item.interests?.length ?? 0);
         return { item, score };
       })
       .filter(({ score }) => !query || score > 0)
       .sort((a, b) => b.score - a.score || a.item.displayName.localeCompare(b.item.displayName))
       .slice(0, 4)
       .map(({ item }) => item);
-  }, [blockedIds, profiles, teamSkill]);
+  }, [blockedIds, connectedIds, ownNetworkProfile, profiles, teamSkill]);
 
   const handleRequest = async (target: NetworkProfileWithId, state: ConnectionState) => {
     if (!user || !requireLogin('manage connections')) return;
@@ -115,6 +102,12 @@ export default function StudentNetworkScreen() {
       else if (state === 'REQUEST_SENT') {
         const request = requests.find((item) => item.requesterId === user.uid && item.recipientId === target.id && item.status === 'PENDING');
         if (request) await cancelConnectionRequest(request);
+      } else if (state === 'REQUEST_RECEIVED') {
+        setTab('REQUESTS');
+        return;
+      } else if (state === 'CONNECTED') {
+        router.push(`/(student)/network/${target.id}` as Href);
+        return;
       }
       await load(true);
     } catch (error) { Alert.alert('Could not update connection', error instanceof Error ? error.message : 'Please try again.'); }
@@ -137,20 +130,33 @@ export default function StudentNetworkScreen() {
     { text: 'Cancel', style: 'cancel' },
   ]);
 
+  const openProfileEditor = () => {
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+    setEditing(true);
+  };
+
   return <View style={styles.container}>
     <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load(true)} tintColor={colors.primary} />} contentContainerStyle={[styles.content, { paddingBottom: bottomPadding }]} showsVerticalScrollIndicator={false}>
       <View style={styles.hero}><View style={styles.heroIcon}><Ionicons name="people" size={25} color={colors.primary} /></View><Text style={styles.eyebrow}>CAMPUS NETWORK</Text><Text style={styles.heroTitle}>Find your people.</Text><Text style={styles.heroText}>Discover students who share your interests, build together, and grow your professional circle.</Text></View>
-      {ownNetworkProfile ? <OwnProfileCard profile={ownNetworkProfile} connectionsCount={connectedIds.length} sentRequestsCount={sentRequests.length} onEdit={() => setEditing(true)} /> : <Pressable style={styles.profileSetupCard} onPress={() => setEditing(true)}><Ionicons name="person-add-outline" size={20} color={colors.primary} /><View style={styles.profileSetupCopy}><Text style={styles.profileSetupTitle}>Create your campus profile</Text><Text style={styles.profileSetupText}>Add a short bio, skills, and interests so classmates can find you.</Text></View><Ionicons name="chevron-forward" size={18} color={colors.textMuted} /></Pressable>}
+      {needsProfile ? <Pressable style={styles.profileSetupCard} onPress={openProfileEditor}><Ionicons name="person-add-outline" size={20} color={colors.primary} /><View style={styles.profileSetupCopy}><Text style={styles.profileSetupTitle}>{ownNetworkProfile ? 'Complete your campus profile' : 'Create your campus profile'}</Text><Text style={styles.profileSetupText}>Add a short bio, skills, and interests so classmates can find you for a team.</Text></View><Ionicons name="chevron-forward" size={18} color={colors.textMuted} /></Pressable> : null}
+      {ownNetworkProfile ? <OwnProfileCard profile={ownNetworkProfile} connectionsCount={connectedIds.length} sentRequestsCount={sentRequests.length} onEdit={openProfileEditor} /> : null}
+      {ownNetworkProfile?.visibility === 'PRIVATE' ? <Text style={[styles.profileEmptyText, { color: colors.textMuted, marginBottom: spacing.md }]}>Your profile is private. Change visibility to Campus students in Edit profile to appear in teammate searches.</Text> : null}
       <View style={styles.teamCard}>
         <View style={styles.teamHeader}><View style={styles.teamIcon}><Ionicons name="rocket-outline" size={20} color="#fff" /></View><View style={styles.teamCopy}><Text style={styles.teamEyebrow}>BUILD TOGETHER</Text><Text style={styles.teamTitle}>Find hackathon teammates</Text></View></View>
-        <Text style={styles.teamText}>Search for a skill or interest and connect with students who can complete your team.</Text>
+        <Text style={styles.teamText}>{teamSkill.trim() ? 'Students with matching skills or interests.' : ownNetworkProfile?.skills.length || ownNetworkProfile?.interests.length ? 'Suggested from your skills and interests. Search for another skill to find more teammates.' : 'Add your skills to improve suggestions, or search for a skill your team needs.'}</Text>
         <View style={styles.teamSearch}><Ionicons name="search-outline" size={17} color={colors.textMuted} /><TextInput value={teamSkill} onChangeText={setTeamSkill} placeholder="Try: Python, AI, design..." placeholderTextColor={colors.textMuted} style={styles.teamSearchInput} /></View>
-        {teamSkill.trim() && teamMatches.length === 0 ? <Text style={styles.teamEmpty}>No matching teammates yet. Try a broader skill.</Text> : teamMatches.map((person) => <View key={person.id} style={styles.teamPerson}><View style={styles.teamAvatar}><Text style={styles.teamAvatarText}>{person.displayName.slice(0, 1).toUpperCase()}</Text></View><View style={styles.teamPersonCopy}><Text style={styles.teamPersonName}>{person.displayName}</Text><Text style={styles.teamPersonMeta}>{person.departmentName} · {person.skills.slice(0, 2).join(' · ') || 'Open to collaborate'}</Text></View><Pressable style={styles.teamConnect} onPress={() => void handleRequest(person, user ? getConnectionState(user.uid, person.id, { requests, connections: connectedIds.map((id) => ({ id, userIds: [user.uid, id] } as never)), blockedIds }) : 'NONE')}><Text style={styles.teamConnectText}>{user && connectedIds.includes(person.id) ? 'Connected' : 'Connect'}</Text></Pressable></View>)}
+        {!loading && teamMatches.length === 0 ? <Text style={styles.teamEmpty}>{teamSkill.trim() ? 'No matching teammates yet. Try a broader skill.' : 'No teammate suggestions yet. Ask classmates to complete their campus profiles.'}</Text> : teamMatches.map((person) => {
+          const state = connectionStateFor(person.id);
+          return <View key={person.id} style={styles.teamPerson}><View style={styles.teamAvatar}><Text style={styles.teamAvatarText}>{person.displayName.slice(0, 1).toUpperCase()}</Text></View><View style={styles.teamPersonCopy}><Text style={styles.teamPersonName}>{person.displayName}</Text><Text style={styles.teamPersonMeta}>{person.departmentName} · {(person.skills ?? []).slice(0, 2).join(' · ') || (person.interests ?? []).slice(0, 2).join(' · ')}</Text></View><Pressable style={styles.teamConnect} onPress={() => void handleRequest(person, state)} accessibilityRole="button"><Text style={styles.teamConnectText}>{state === 'REQUEST_SENT' ? 'Pending' : state === 'REQUEST_RECEIVED' ? 'Respond' : 'Connect'}</Text></Pressable></View>;
+        })}
       </View>
       <View style={styles.tabs}>{(['DISCOVER', 'REQUESTS', 'CONNECTIONS'] as Tab[]).map((item) => <Pressable key={item} onPress={() => setTab(item)} style={[styles.tab, tab === item && styles.tabActive]}><Text style={[styles.tabText, tab === item && styles.tabTextActive]}>{item === 'DISCOVER' ? 'Find students' : item === 'REQUESTS' ? `Requests${pendingReceived.length + pendingSent.length ? ` (${pendingReceived.length + pendingSent.length})` : ''}` : 'Connections'}</Text></Pressable>)}</View>
-      {tab === 'DISCOVER' ? <><View style={styles.search}><Ionicons name="search-outline" size={18} color={colors.textMuted} /><TextInput value={search} onChangeText={setSearch} placeholder="Search name, skill, department..." placeholderTextColor={colors.textMuted} style={styles.searchInput} /></View>{loading ? <ActivityIndicator style={styles.loading} color={colors.primary} /> : visibleProfiles.length === 0 ? <Empty text="No students match that search yet." /> : visibleProfiles.map((person) => <ProfileCard key={person.id} person={person} state={user ? getConnectionState(user.uid, person.id, { requests, connections: connectedIds.map((id) => ({ id, userIds: [user.uid, id] } as never)), blockedIds }) : 'NONE'} onRequest={(state) => void handleRequest(person, state)} onMessage={() => router.push(`/(student)/network/${person.id}` as Href)} onBlock={() => handleBlock(person)} onReport={() => handleReport(person)} />)}</> : tab === 'REQUESTS' ? <Requests requests={requests} currentUserId={user?.uid} profiles={profiles} onRespond={(request, accept) => void handleResponse(request, accept)} onCancel={(request) => { const person = profiles.find((item) => item.id === request.recipientId); if (person) void handleRequest(person, 'REQUEST_SENT'); }} /> : connectionProfiles.length === 0 ? <Empty text="Your accepted connections will appear here." /> : connectionProfiles.map((person) => <ProfileCard key={person.id} person={person} state="CONNECTED" onRequest={() => undefined} onMessage={() => router.push(`/(student)/network/${person.id}` as Href)} onBlock={() => handleBlock(person)} onReport={() => handleReport(person)} />)}
+      {tab === 'DISCOVER' ? <><View style={styles.search}><Ionicons name="search-outline" size={18} color={colors.textMuted} /><TextInput value={search} onChangeText={setSearch} placeholder="Search name, skill, department..." placeholderTextColor={colors.textMuted} style={styles.searchInput} /></View>{loading ? <ButterflyLoader style={styles.loading} color={colors.primary} /> : visibleProfiles.length === 0 ? <Empty text="No students match that search yet." /> : visibleProfiles.map((person) => <ProfileCard key={person.id} person={person} state={user ? getConnectionState(user.uid, person.id, { requests, connections: connectedIds.map((id) => ({ id, userIds: [user.uid, id] } as never)), blockedIds }) : 'NONE'} onRequest={(state) => void handleRequest(person, state)} onMessage={() => router.push(`/(student)/network/${person.id}` as Href)} onBlock={() => handleBlock(person)} onReport={() => handleReport(person)} />)}</> : tab === 'REQUESTS' ? <Requests requests={requests} currentUserId={user?.uid} profiles={profiles} onRespond={(request, accept) => void handleResponse(request, accept)} onCancel={(request) => { const person = profiles.find((item) => item.id === request.recipientId); if (person) void handleRequest(person, 'REQUEST_SENT'); }} /> : connectionProfiles.length === 0 ? <Empty text="Your accepted connections will appear here." /> : connectionProfiles.map((person) => <ProfileCard key={person.id} person={person} state="CONNECTED" onRequest={() => undefined} onMessage={() => router.push(`/(student)/network/${person.id}` as Href)} onBlock={() => handleBlock(person)} onReport={() => handleReport(person)} />)}
     </ScrollView>
-    <NetworkProfileEditor visible={editing} user={user} profile={profile} roleProfile={roleProfile} existing={ownNetworkProfile} saving={saving} onClose={() => setEditing(false)} onSave={async (input) => { setSaving(true); try { await saveNetworkProfile(input); setEditing(false); await load(true); } catch (error) { Alert.alert('Could not save profile', error instanceof Error ? error.message : 'Please try again.'); } finally { setSaving(false); } }} />
+    <NetworkProfileEditor visible={editing} user={user} profile={profile} roleProfile={roleProfile} existing={ownNetworkProfile} saving={saving} onClose={() => setEditing(false)} onSave={async (input) => { setSaving(true); try { await saveNetworkProfile(input); setEditing(false); await load(true); } finally { setSaving(false); } }} />
   </View>;
 }
 

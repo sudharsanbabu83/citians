@@ -26,8 +26,9 @@ import type {
   NetworkPostWithId,
 } from '@campusflow/shared';
 import { COLLECTIONS, networkPostSchema, networkProfileSchema } from '@campusflow/shared';
+import { Platform } from 'react-native';
 
-import { db } from '@/src/config/firebase';
+import { db, getEmulatorHost, useEmulators } from '@/src/config/firebase';
 
 export type ConnectionState = 'NONE' | 'REQUEST_SENT' | 'REQUEST_RECEIVED' | 'CONNECTED' | 'BLOCKED';
 
@@ -53,6 +54,17 @@ export async function fetchOwnNetworkProfile(userId: string): Promise<NetworkPro
 
 export async function saveNetworkProfile(input: NetworkProfile): Promise<void> {
   const parsed = networkProfileSchema.parse(input);
+  if (useEmulators && Platform.OS === 'web') {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 2500);
+    try {
+      await fetch(`http://${getEmulatorHost()}:8085/`, { mode: 'no-cors', signal: controller.signal });
+    } catch {
+      throw new Error('Cannot reach the local Firebase database. Start the emulators with npm run emulators:fresh, then sign in and try again.');
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
   await setDoc(doc(db, COLLECTIONS.NETWORK_PROFILES, input.userId), {
     ...parsed,
     updatedAt: serverTimestamp(),

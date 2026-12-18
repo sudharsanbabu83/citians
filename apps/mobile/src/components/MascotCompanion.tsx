@@ -22,7 +22,7 @@ const MASCOTS = [
 type Mascot = (typeof MASCOTS)[number];
 
 export function MascotCompanion() {
-  const { colors, preference } = useTheme();
+  const { colors } = useTheme();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [selectedId, setSelectedId] = useState<Mascot['id']>('bear');
@@ -105,7 +105,7 @@ export function MascotCompanion() {
     <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
       <Animated.View pointerEvents="box-none" style={[styles.companion, { transform: [{ translateX: x }, { translateY: Animated.add(y, bob) }, { rotate: rotation.interpolate({ inputRange: [-1, 1], outputRange: ['-13deg', '13deg'] }) }, { scale }] }]}>
         {speech ? <View style={[styles.speech, { backgroundColor: colors.surface, borderColor: selected.soft }]}><Text style={[styles.speechText, { color: colors.text }]}>{speech}</Text></View> : null}
-        <Pressable accessibilityRole="button" accessibilityLabel={`Make ${selected.name} dance`} onPress={dance} style={[styles.petButton, { backgroundColor: preference === 'batman' && selected.id !== 'night-guardian' ? colors.surfaceElevated : selected.color, borderColor: preference === 'batman' ? colors.primary : selected.soft }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Make ${selected.name} dance`} onPress={dance} style={[styles.petButton, { backgroundColor: selected.color, borderColor: selected.soft }]}>
           <Text style={styles.petEmoji}>{selected.emoji}</Text>
           <View style={[styles.musicBadge, { backgroundColor: selected.soft }]}><Text style={styles.musicText}>♪</Text></View>
         </Pressable>

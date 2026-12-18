@@ -3,7 +3,8 @@ import * as DocumentPicker from 'expo-document-picker';
 import { router } from 'expo-router';
 import { deleteObject, getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 import type { DocumentPickerAsset } from 'expo-document-picker';
 
 import { storage } from '@/src/config/firebase';
@@ -12,6 +13,7 @@ import { useThemedStyles } from '@/src/hooks/useThemedStyles';
 import type { AppTheme } from '@/src/lib/themeStore';
 import { useAuthStore } from '@/src/lib/authStore';
 import { publishVideoPost } from '@/src/lib/videoFeed';
+import { readVideoMetadata } from '@/src/lib/videoDimensions';
 import { borderRadius, spacing } from '@/src/theme';
 
 const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
@@ -52,6 +54,7 @@ export default function StudentVideoUploadScreen() {
       uploadedRef = ref(storage, path);
       const blob = await (await fetch(video.uri)).blob();
       if (!blob.size || blob.size > MAX_VIDEO_BYTES) throw new Error('Choose a video smaller than 100 MB.');
+      const metadata = await readVideoMetadata(video.uri);
 
       const task = uploadBytesResumable(uploadedRef, blob, { contentType: mimeType });
       const videoUrl = await new Promise<string>((resolve, reject) => {
@@ -69,6 +72,7 @@ export default function StudentVideoUploadScreen() {
         storagePath: path,
         creatorId: user.uid,
         creatorName: profile.name,
+        ...metadata,
       });
       Alert.alert('Video published', 'Your video is now in the campus feed.');
       router.replace('/(student)/(tabs)/videos');
@@ -103,7 +107,7 @@ export default function StudentVideoUploadScreen() {
         <Text style={styles.progressText}>{progress < 100 ? `Uploading ${progress}%` : 'Publishing video…'}</Text>
       </View> : null}
       <Pressable onPress={() => void publish()} disabled={uploading || !video || !title.trim()} style={[styles.publishButton, (uploading || !video || !title.trim()) && styles.disabled]}>
-        {uploading ? <ActivityIndicator color={colors.white} /> : <Text style={styles.publishText}>Publish video</Text>}
+        {uploading ? <ButterflyLoader color={colors.white} /> : <Text style={styles.publishText}>Publish video</Text>}
       </Pressable>
       <Text style={styles.note}>MP4, MOV, or WebM · Maximum 100 MB. Published videos are visible in the student feed.</Text>
     </View>

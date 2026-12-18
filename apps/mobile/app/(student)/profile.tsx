@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import type React from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 import { router, type Href } from 'expo-router';
 
-import { AppearanceSettings } from '@/src/components/AppearanceSettings';
 import { LogoutButton } from '@/src/components/LogoutButton';
 import { useBottomContentPadding } from '@/src/hooks/useBottomContentPadding';
 import { useThemedStyles } from '@/src/hooks/useThemedStyles';
@@ -28,7 +28,7 @@ export default function StudentProfileScreen() {
   if (isProfileLoading && !profile) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ButterflyLoader size="large" color={colors.primary} />
       </View>
     );
   }
@@ -70,7 +70,6 @@ export default function StudentProfileScreen() {
         />
       </View>
 
-      <AppearanceSettings />
       <Pressable style={[styles.focusButton, { backgroundColor: colors.primary }]} onPress={() => router.push('/(student)/focus-blocker' as Href)}>
         <Ionicons name="shield-checkmark-outline" size={21} color="#fff" />
         <View style={styles.focusButtonText}>

@@ -21,6 +21,7 @@ export default function AdminLayout() {
       <Stack.Screen name="students" options={{ title: 'Students' }} />
       <Stack.Screen name="event-approvals" options={{ title: 'Event approvals' }} />
       <Stack.Screen name="video-studio" options={videoHeaderOptions} />
+      <Stack.Screen name="challenge-studio" options={{ title: 'Challenge studio' }} />
     </Stack>
   );
 }

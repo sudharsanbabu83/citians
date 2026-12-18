@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, ActivityIndicator } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 import { useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -33,7 +34,7 @@ export function CodingQuestionComposer({ visible, submitting, onClose, onSubmit 
         <View style={[styles.header, { paddingTop: insets.top + spacing.sm, backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
           <Pressable style={styles.headerAction} onPress={onClose} hitSlop={8}><Text style={[styles.cancel, { color: colors.textMuted }]}>Cancel</Text></Pressable>
           <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>Share problem</Text>
-          <Pressable style={styles.headerAction} disabled={!canSubmit} onPress={submit} hitSlop={8}>{submitting ? <ActivityIndicator color={colors.primary} /> : <Text style={[styles.post, { color: canSubmit ? colors.primary : colors.textMuted }]}>Post</Text>}</Pressable>
+          <Pressable style={styles.headerAction} disabled={!canSubmit} onPress={submit} hitSlop={8}>{submitting ? <ButterflyLoader color={colors.primary} /> : <Text style={[styles.post, { color: canSubmit ? colors.primary : colors.textMuted }]}>Post</Text>}</Pressable>
         </View>
         <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + spacing.xl }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}>
           <Text style={[styles.label, { color: colors.text }]}>Question title</Text>

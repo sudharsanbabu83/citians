@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ButterflyLoader } from '@/src/components/ButterflyLoader';
 
 import { useTheme } from '@/src/hooks/useTheme';
 import { useAuthStore } from '@/src/lib/authStore';
@@ -39,7 +40,7 @@ export default function NetworkChatScreen() {
     finally { setSending(false); }
   };
 
-  if (loading) return <View style={[styles.center, { backgroundColor: colors.background }]}><ActivityIndicator color={colors.primary} /></View>;
+  if (loading) return <View style={[styles.center, { backgroundColor: colors.background }]}><ButterflyLoader color={colors.primary} /></View>;
   return <KeyboardAvoidingView style={[styles.container, { backgroundColor: colors.background }]} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={90}><View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}><Text style={[styles.headerTitle, { color: colors.text }]}>{person?.displayName ?? 'Connection'}</Text><Text style={[styles.headerSubtitle, { color: colors.textMuted }]}>{person ? `${person.departmentName} · @${person.username}` : ''}</Text></View><FlatList data={messages} keyExtractor={(item) => item.id} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled" renderItem={({ item }) => { const own = item.senderId === user?.uid; return <View style={[styles.bubble, { backgroundColor: own ? colors.primary : colors.surface, alignSelf: own ? 'flex-end' : 'flex-start' }]}><Text style={{ color: own ? colors.white : colors.text, lineHeight: 20 }}>{item.body}</Text></View>; }} ListEmptyComponent={<Text style={[styles.empty, { color: colors.textMuted }]}>Start a professional conversation.</Text>} /><View style={[styles.composer, { backgroundColor: colors.surface, borderTopColor: colors.border }]}><TextInput value={body} onChangeText={setBody} placeholder="Write a message..." placeholderTextColor={colors.textMuted} style={[styles.input, { color: colors.text, backgroundColor: colors.inputBg }]} multiline maxLength={1000} /><Pressable onPress={() => void send()} disabled={!body.trim() || sending} style={[styles.send, { backgroundColor: colors.primary, opacity: body.trim() && !sending ? 1 : 0.45 }]}><Text style={{ color: colors.white, fontWeight: '900' }}>Send</Text></Pressable></View></KeyboardAvoidingView>;
 }
 
